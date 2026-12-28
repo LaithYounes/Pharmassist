@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>اختيار استراتيجية النشر: الكود أم Docker Image؟</title>
+  <style>
+    :root {
+      --ink: #17233b;
+      --muted: #5f6b7d;
+      --paper: #ffffff;
+      --canvas: #eef3f6;
+      --brand: #0f766e;
+      --brand-dark: #0b4f4a;
+      --brand-soft: #e8f6f3;
+      --blue: #1e4b8f;
+      --blue-soft: #edf4ff;
+      --amber: #a16207;
+      --amber-soft: #fff8df;
+      --red: #b42318;
+      --red-soft: #fff0ee;
+      --line: #d9e2e8;
+      --code: #102033;
+      --shadow: 0 14px 40px rgba(23, 35, 59, .10);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      direction: rtl;
+      scroll-behavior: smooth;
+      background: var(--canvas);
+    }
+    body {
+      margin: 0;
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: "Droid Arabic Kufi", "Arial", "Tahoma", sans-serif;
+      font-size: 15px;
+      line-height: 2;
+    }
+    h1, h2, h3, h4, p, li, dt, dd, blockquote, th, td, summary, figcaption {
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+    }
+    h1, h2, h3, h4 { line-height: 1.5; margin-top: 0; }
+    h1 { font-size: 34px; letter-spacing: -.4px; }
+    h2 { font-size: 25px; color: var(--brand-dark); }
+    h3 { font-size: 19px; color: var(--blue); }
+    h4 { font-size: 16px; }
+    p { margin: .45rem 0 1rem; }
+    a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    bdi[dir="ltr"], span[dir="ltr"], code[dir="ltr"], .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    code {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .92em;
+      background: #edf1f5;
+      border: 1px solid #dae1e7;
+      border-radius: 6px;
+      padding: 0 .36rem;
+      color: #183153;
+    }
+    pre {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: plaintext;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--code);
+      color: #edf7ff;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      line-height: 1.65;
+      font: 13px/1.7 Consolas, "Courier New", monospace;
+      margin: .75rem 0 1.2rem;
+      border: 1px solid #263b51;
+    }
+    pre code { all: unset; direction: ltr; unicode-bidi: plaintext; }
+    ul, ol { padding-right: 1.4rem; padding-left: 0; margin: .4rem 0 1.1rem; }
+    li { margin: .32rem 0; }
+    .shell { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; padding: 22px; }
+    .document { min-width: 0; }
+    .toc {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+      background: #102d3a;
+      color: #eefbfa;
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+    .toc h2 { color: white; font-size: 18px; margin-bottom: 10px; }
+    .toc a { display: block; color: #d9f3ef; text-decoration: none; padding: 5px 8px; border-radius: 8px; font-size: 13px; line-height: 1.65; }
+    .toc a:hover { background: rgba(255,255,255,.09); }
+    .toc .sub { padding-right: 20px; color: #aacdc9; }
+    .cover, section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      padding: 34px 40px;
+    }
+    .cover {
+      min-height: 540px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(145deg, #0d3b45 0%, #0f766e 58%, #54a89f 100%);
+      color: white;
+      border: none;
+    }
+    .cover::before, .cover::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .cover::before { width: 420px; height: 420px; left: -120px; top: -170px; }
+    .cover::after { width: 270px; height: 270px; right: -90px; bottom: -100px; }
+    .cover > * { position: relative; z-index: 1; }
+    .cover h1 { max-width: 850px; margin-bottom: 20px; }
+    .cover .lead { max-width: 860px; color: #e8fffc; font-size: 18px; }
+    .eyebrow { font-size: 13px; font-weight: bold; letter-spacing: .4px; color: #c8fff8; margin-bottom: 12px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+    .meta span { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.24); padding: 7px 12px; border-radius: 999px; }
+    .section-no { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; border-radius: 11px; color: white; background: var(--brand); margin-left: 8px; font-weight: bold; }
+    .intro { font-size: 16px; color: #39485d; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 20px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { border: 1px solid var(--line); border-radius: 14px; padding: 17px 18px; background: #fbfdfe; break-inside: avoid; }
+    .card h3, .card h4 { margin-bottom: 5px; }
+    .card p:last-child { margin-bottom: 0; }
+    .callout { border-radius: 12px; padding: 14px 17px; margin: 15px 0; border-right: 5px solid var(--blue); background: var(--blue-soft); break-inside: avoid; }
+    .callout.good { border-right-color: var(--brand); background: var(--brand-soft); }
+    .callout.warn { border-right-color: var(--amber); background: var(--amber-soft); }
+    .callout.danger { border-right-color: var(--red); background: var(--red-soft); }
+    .callout strong { display: block; margin-bottom: 2px; }
+    .flow { display: flex; direction: rtl; align-items: stretch; gap: 8px; overflow-x: auto; padding: 5px 0 13px; }
+    .flow-step { min-width: 145px; flex: 1; border: 1px solid #bdd8d4; background: #f4fbfa; border-radius: 12px; padding: 13px; text-align: center; position: relative; }
+    .flow-step strong, .flow-step small { display: block; text-align: center; }
+    .flow-step small { color: var(--muted); line-height: 1.6; }
+    .arrow { display: flex; align-items: center; color: var(--brand); font-size: 23px; font-weight: bold; }
+    .steps { counter-reset: guide; list-style: none; padding: 0; }
+    .steps > li { counter-increment: guide; position: relative; padding: 0 54px 18px 0; min-height: 48px; border-right: 2px solid #d7e6e4; margin-right: 18px; }
+    .steps > li::before { content: counter(guide); position: absolute; right: -19px; top: 0; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--brand); color: white; font-weight: bold; }
+    .steps > li:last-child { border-right-color: transparent; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 13px; }
+    table { width: 100%; border-collapse: collapse; direction: rtl; text-align: right; unicode-bidi: plaintext; background: white; min-width: 680px; }
+    thead { background: #edf6f5; }
+    th, td { direction: rtl; text-align: right; unicode-bidi: plaintext; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { color: #173f46; font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: #fbfcfd; }
+    .status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .status.yes { color: #075e55; background: #dff7f0; }
+    .status.no { color: #9a1c14; background: #ffe6e2; }
+    .status.conditional { color: #8a5700; background: #fff0bf; }
+    .endpoint { direction: ltr; unicode-bidi: isolate; display: inline-block; font: 12px/1.5 Consolas, monospace; color: #153c67; overflow-wrap: anywhere; }
+    .method { direction: ltr; display: inline-block; min-width: 50px; text-align: center; font: bold 11px Consolas, monospace; border-radius: 5px; padding: 3px 6px; color: white; margin-left: 5px; }
+    .get { background: #2563a8; } .post { background: #087f5b; } .put { background: #a16207; } .delete { background: #b42318; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { position: relative; padding-right: 31px; }
+    .checklist li::before { content: "✓"; position: absolute; right: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: bold; }
+    .tag { display: inline-block; border: 1px solid #bfd2dc; background: #f4f8fa; border-radius: 7px; padding: 1px 7px; margin: 2px; color: #31495a; font-size: 12px; }
+    .footer { text-align: center; color: var(--muted); padding: 8px 20px 28px; }
+    .print-btn { position: fixed; left: 22px; bottom: 22px; border: 0; background: var(--ink); color: white; border-radius: 999px; padding: 11px 18px; box-shadow: var(--shadow); cursor: pointer; font-family: inherit; z-index: 5; }
+    .print-btn:hover { background: var(--brand); }
+
+    @media (max-width: 1050px) {
+      .shell { grid-template-columns: 1fr; }
+      .toc { position: relative; top: auto; max-height: none; order: -1; }
+      .grid.three { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      body { font-size: 14px; }
+      .shell { padding: 8px; }
+      .cover, section { padding: 24px 20px; border-radius: 12px; }
+      h1 { font-size: 27px; }
+      h2 { font-size: 21px; }
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .arrow { justify-content: center; transform: rotate(90deg); }
+      .print-btn { display: none; }
+    }
+    @page { size: A4; margin: 16mm 15mm 18mm; }
+    @media print {
+      html, body { background: white; font-size: 10.5pt; }
+      .shell { display: block; max-width: none; padding: 0; }
+      .toc, .print-btn { display: none !important; }
+      .cover, section { box-shadow: none; border-radius: 0; border: 0; margin: 0; padding: 0; }
+      .cover { min-height: 255mm; padding: 25mm 15mm; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      section { page-break-before: always; }
+      .card, .callout, .flow-step, pre, table, tr { break-inside: avoid; page-break-inside: avoid; }
+      .table-wrap { overflow: visible; border-radius: 0; }
+      table { min-width: 0; table-layout: fixed; font-size: 8.8pt; }
+      th, td { overflow-wrap: anywhere; padding: 6px; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+  <style>
+    :root { --brand:#6d3cb5; --brand-dark:#49257d; --brand-soft:#f3edff; --blue:#0f766e; --blue-soft:#e9f8f5; }
+    .cover { background:linear-gradient(145deg,#281847 0%,#6d3cb5 58%,#9d72d8 100%); }
+    .pipeline { direction:ltr; display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)); gap:10px; margin:16px 0 22px; }
+    .pipeline > div { direction:rtl; text-align:center; border:1px solid #d7c8ed; background:#faf7ff; border-radius:13px; padding:15px 10px; position:relative; }
+    .pipeline > div:not(:last-child)::after { content:"→"; position:absolute; right:-18px; top:50%; transform:translateY(-50%); color:var(--brand); font-size:21px; z-index:2; }
+    .pipeline strong,.pipeline small { display:block; text-align:center; }
+    .pipeline small { color:var(--muted); margin-top:4px; line-height:1.55; }
+    .choice { border-top:5px solid var(--brand); }
+    @media(max-width:850px){ .pipeline{grid-template-columns:1fr}.pipeline>div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-24px;transform:translateX(50%)} }
+  </style>
+</head>
+<body dir="rtl">
+  <button class="print-btn" type="button" onclick="window.print()">طباعة المستند</button>
+  <div class="shell">
+    <main class="document">
+      <header class="cover" id="top">
+        <div class="eyebrow">دليل قرار عملي وقابل للتعميم</div>
+        <h1>هل أنشر الكود أم أبني <bdi dir="ltr">Docker Image</bdi>؟</h1>
+        <p class="lead">مقارنة واضحة بين البناء داخل منصة الاستضافة وبناء صورة مسبقاً، مع توضيح مكان الصورة في دورة النشر وكيف تختار الأسلوب المناسب لأي مشروع.</p>
+        <div class="meta">
+          <span><bdi dir="ltr">Source-to-Image</bdi></span>
+          <span><bdi dir="ltr">Docker Registry</bdi></span>
+          <span><bdi dir="ltr">CI/CD</bdi></span>
+          <span><bdi dir="ltr">Build once, deploy many</bdi></span>
+        </div>
+      </header>
+
+      <section id="answer">
+        <h2><span class="section-no">1</span>الجواب المباشر</h2>
+        <p class="intro">بناء <bdi dir="ltr">Docker Image</bdi> مسبقاً ورفعها إلى <bdi dir="ltr">Registry</bdi> ليس أفضل دائماً، لكنه يمنح تحكماً وقابلية نقل أعلى. إعطاء المنصة الكود كي تبني الصورة أبسط وأسرع لمعظم المشاريع الصغيرة والمتوسطة.</p>
+        <div class="grid">
+          <div class="card choice"><h3>البناء من الكود</h3><p>اختيار عملي عندما تريد سرعة الإعداد وقلة الصيانة وتستخدم تقنية تدعمها المنصة جيداً.</p></div>
+          <div class="card choice"><h3>الصورة المسبقة</h3><p>اختيار أقوى عندما تحتاج بيئة دقيقة قابلة للنقل، أو عدة بيئات، أو متطلبات نظام وسياسات إصدار متقدمة.</p></div>
+        </div>
+        <div class="callout"><strong>لا توجد إجابة واحدة لكل المشاريع</strong>الاختيار الصحيح هو أقل حل معقد يحقق متطلبات التشغيل والأمان والتكرار وقابلية النقل التي يحتاجها المشروع فعلاً.</div>
+      </section>
+
+      <section id="source-build">
+        <h2><span class="section-no">2</span>الأسلوب الأول: المنصة تبني من الكود</h2>
+        <div class="pipeline">
+          <div><strong><bdi dir="ltr">GitHub</bdi></strong><small>الكود المصدري</small></div>
+          <div><strong><bdi dir="ltr">Platform</bdi></strong><small>تسحب المصدر</small></div>
+          <div><strong><bdi dir="ltr">Build System</bdi></strong><small>يثبت ويبني</small></div>
+          <div><strong><bdi dir="ltr">Image</bdi></strong><small>ناتج البناء</small></div>
+          <div><strong><bdi dir="ltr">Container</bdi></strong><small>يشغّل التطبيق</small></div>
+        </div>
+        <p>ترفع الكود، ثم تكتشف منصة مثل <bdi dir="ltr">Railway</bdi> أو <bdi dir="ltr">Render</bdi> اللغة والتبعيات، وتنشئ الصورة وتشغّلها دون أن تدير <bdi dir="ltr">Registry</bdi> بنفسك.</p>
+        <div class="grid">
+          <div class="card"><h3>متى يناسب؟</h3><ul><li>مطور فردي أو فريق صغير.</li><li>مشروع صغير أو متوسط أو <bdi dir="ltr">MVP</bdi>.</li><li>تقنية شائعة مثل Laravel أو Node أو Django.</li><li>لا توجد متطلبات نظام خاصة.</li><li>الأولوية للوصول السريع إلى الإنتاج.</li></ul></div>
+          <div class="card"><h3>المزايا</h3><ul><li>إعداد أسرع وملفات أقل.</li><li>لا تحتاج Registry خاصاً.</li><li>صيانة بنية تحتية أقل.</li><li>افتراضات جاهزة تناسب المشاريع المعتادة.</li></ul></div>
+          <div class="card"><h3>القيود</h3><ul><li>اعتماد أكبر على طريقة بناء المنصة.</li><li>تحكم أقل بنظام التشغيل.</li><li>صعوبة أكبر في ضمان ناتج مطابق بين منصتين.</li><li>قد تبني كل بيئة صورة مستقلة.</li></ul></div>
+          <div class="card"><h3>المسؤولية</h3><p>المنصة تدير أدوات البناء والصورة، وأنت تدير الكود والمتغيرات والبيانات وأوامر الإصدار والتحقق.</p></div>
+        </div>
+      </section>
+
+      <section id="prebuilt-image">
+        <h2><span class="section-no">3</span>الأسلوب الثاني: صورة مبنية مسبقاً</h2>
+        <div class="pipeline">
+          <div><strong><bdi dir="ltr">Git Push</bdi></strong><small>تغيير موثق</small></div>
+          <div><strong><bdi dir="ltr">CI</bdi></strong><small>اختبار وبناء وفحص</small></div>
+          <div><strong><bdi dir="ltr">Registry</bdi></strong><small>حفظ الصورة</small></div>
+          <div><strong><bdi dir="ltr">Deploy</bdi></strong><small>سحب نسخة محددة</small></div>
+          <div><strong><bdi dir="ltr">Runtime</bdi></strong><small>تشغيل Container</small></div>
+        </div>
+        <p>يبني نظام <bdi dir="ltr">CI</bdi> الصورة في بيئة نظيفة، يشغّل الاختبارات والفحص الأمني، ثم يرفعها إلى مستودع صور. منصة التشغيل تسحب الصورة المحددة وتشغّلها.</p>
+        <h3>أمثلة على Container Registries</h3>
+        <p><span class="tag">GitHub Container Registry</span><span class="tag">Docker Hub</span><span class="tag">AWS ECR</span><span class="tag">Google Artifact Registry</span><span class="tag">Azure Container Registry</span></p>
+        <div class="grid">
+          <div class="card"><h3>المزايا</h3><ul><li>تحكم بإصدار النظام والـ Runtime والامتدادات.</li><li>الصورة نفسها تعمل في Staging وProduction.</li><li>قابلية نقل أعلى بين المنصات.</li><li>إمكانية الفحص والتوقيع قبل النشر.</li><li>Rollback واضح إلى صورة سابقة.</li></ul></div>
+          <div class="card"><h3>التكاليف الهندسية</h3><ul><li>كتابة وصيانة Dockerfile.</li><li>إدارة Registry والصلاحيات.</li><li>تحديث Base Images أمنياً.</li><li>إدارة Tags والصور القديمة.</li><li>إعداد CI/CD أكثر تعقيداً.</li></ul></div>
+        </div>
+      </section>
+
+      <section id="when">
+        <h2><span class="section-no">4</span>متى تصبح الصورة المسبقة أفضل؟</h2>
+        <ul class="checklist">
+          <li>تشغّل التطبيق على أكثر من منصة أو تريد تقليل الارتباط بمزوّد واحد.</li>
+          <li>لديك مكتبات نظام أو امتدادات أو إعدادات تشغيل خاصة.</li>
+          <li>تريد بيئة تطوير واختبار وإنتاج متقاربة جداً.</li>
+          <li>لديك Development وStaging وProduction وتريد ترقية الناتج نفسه بينها.</li>
+          <li>تستخدم Kubernetes أو نظاماً يعتمد الصور كعقدة النشر الأساسية.</li>
+          <li>تحتاج Security Scanning أو Artifact Signing أو سجل تدقيق للإصدارات.</li>
+          <li>لديك فريق قادر على صيانة Docker وCI/CD.</li>
+        </ul>
+        <div class="callout warn"><strong>زيادة التحكم تعني زيادة المسؤولية</strong>عندما تدير الصورة بنفسك تصبح مسؤولاً عن تحديث نظامها ومكتباتها وصلاحيات Registry وسلسلة توريد البرمجيات، وليس فقط عن كود التطبيق.</div>
+      </section>
+
+      <section id="build-once">
+        <h2><span class="section-no">5</span>النمط الأقوى: Build once, deploy many</h2>
+        <p class="intro">في الأنظمة الناضجة يُبنى <bdi dir="ltr">Artifact</bdi> واحد، يُختبر، ثم يُرقّى بين البيئات دون إعادة بنائه. الـ Artifact في هذا السياق هو <bdi dir="ltr">Docker Image</bdi> محددة المحتوى ومرتبطة بـ commit معروف.</p>
+        <div class="pipeline">
+          <div><strong><bdi dir="ltr">Commit a91f23c</bdi></strong><small>مصدر محدد</small></div>
+          <div><strong><bdi dir="ltr">Image a91f23c</bdi></strong><small>بناء واحد</small></div>
+          <div><strong><bdi dir="ltr">Staging</bdi></strong><small>اختبار الصورة</small></div>
+          <div><strong><bdi dir="ltr">Approval</bdi></strong><small>قرار الترقية</small></div>
+          <div><strong><bdi dir="ltr">Production</bdi></strong><small>الصورة نفسها</small></div>
+        </div>
+        <div class="callout good"><strong>لماذا هذا مهم؟</strong>النسخة التي وصلت إلى Production هي نفسها التي اجتازت الاختبارات. لا يوجد Build جديد قد يلتقط تبعية مختلفة أو يتأثر بتغير خارجي.</div>
+
+        <h3>ماذا يعني «بناء مرة واحدة» حرفياً؟</h3>
+        <ol class="steps">
+          <li><strong>تحديد المصدر.</strong> يبدأ الخط من commit ثابت، مثلاً <code dir="ltr">a91f23c</code>. أي شخص يستطيع الرجوع إلى الكود الذي أنتج النسخة.</li>
+          <li><strong>البناء.</strong> يشغّل CI ملف <code dir="ltr">Dockerfile</code> وينتج Image واحدة، ثم يسميها مثلاً <code dir="ltr">registry.example.com/myapp:a91f23c</code>.</li>
+          <li><strong>الحفظ.</strong> تُرفع الصورة إلى Registry. من هذه اللحظة تصبح ناتجاً مستقلاً عن مجلد المطور.</li>
+          <li><strong>الاختبار في Staging.</strong> تسحب بيئة Staging الصورة نفسها، تحقن إعداداتها وأسرارها، ثم تشغّل اختبارات الدخان والتكامل.</li>
+          <li><strong>الترقية.</strong> عند النجاح لا نبني صورة جديدة لـ Production؛ نطلب من Production تشغيل نفس الـ Digest الذي اختُبر.</li>
+          <li><strong>التحقق والتراجع.</strong> نتحقق من Healthcheck والقصة الأساسية، ونحتفظ بالـ Digest السابق حتى نستطيع الرجوع إليه.</li>
+        </ol>
+
+        <h3>الصورة نفسها، لكن الإعدادات مختلفة</h3>
+        <p>ثبات الصورة لا يعني أن Staging وProduction يتصلان بقاعدة البيانات نفسها. الصورة تحتوي الكود والتبعيات، أما إعدادات كل بيئة فتُحقن عند التشغيل.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>العنصر</th><th>Staging</th><th>Production</th><th>هل هو داخل Image؟</th></tr></thead>
+          <tbody>
+            <tr><td>كود التطبيق</td><td><code dir="ltr">Image digest: sha256:abc...</code></td><td><code dir="ltr">Image digest: sha256:abc...</code></td><td>نعم، وهو متطابق.</td></tr>
+            <tr><td>قاعدة البيانات</td><td><code dir="ltr">staging-db</code></td><td><code dir="ltr">production-db</code></td><td>لا، تأتي من Variables.</td></tr>
+            <tr><td>مفتاح التطبيق</td><td>مفتاح خاص بالاختبار</td><td>مفتاح إنتاج سري</td><td>لا.</td></tr>
+            <tr><td>النطاق</td><td><code dir="ltr">staging.example.com</code></td><td><code dir="ltr">api.example.com</code></td><td>لا.</td></tr>
+            <tr><td>مستوى السجلات</td><td><code dir="ltr">debug</code> أو <code dir="ltr">info</code></td><td><code dir="ltr">warning</code></td><td>لا.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout"><strong>القاعدة</strong>غيّر السلوك بين البيئات عن طريق الإعدادات الخارجية، وليس عن طريق بناء كود مختلف لكل بيئة.</div>
+
+        <h3>ماذا يحدث عند نجاح Staging؟</h3>
+        <p>هناك طريقتان صحيحتان للترقية. الأولى أن تغيّر Production لتشير مباشرة إلى نفس Digest. الثانية أن تضيف Tag جديداً مثل <code dir="ltr">production</code> إلى الصورة نفسها دون إعادة بنائها. استخدام Digest أوضح لأنه غير قابل للتغيير.</p>
+        <pre><code>Staging tested:
+myapp@sha256:abc123...
+
+Production deploys:
+myapp@sha256:abc123...</code></pre>
+        <p>إذا بنيت من المصدر مرة أخرى بعد نجاح Staging، قد تحصل على Image مختلفة حتى لو لم يتغير كودك: قد يتغير Base Image أو Package خارجي أو أداة البناء. لذلك الترقية تنقل الناتج المختبر بدلاً من إعادة إنتاجه.</p>
+
+        <h3>أين تدخل Database Migrations؟</h3>
+        <p>الـ migrations ليست سبباً لبناء Image ثانية. تُشغّل من الصورة نفسها كمرحلة إصدار قبل تحويل الحركة، مع Variables البيئة المستهدفة.</p>
+        <pre><code>Pull tested image
+  → run migration against production DB
+  → start new container
+  → healthcheck
+  → move traffic</code></pre>
+        <div class="callout warn"><strong>التراجع له حد مهم</strong>إرجاع Image قديمة لا يعيد قاعدة البيانات تلقائياً. اجعل تغييرات القاعدة متوافقة مع النسختين أثناء النشر: أضف الحقول أولاً، حدّث الكود، انقل البيانات، ثم احذف القديم في إصدار لاحق.</div>
+
+        <h3>مثال على فشل يمنعه هذا النمط</h3>
+        <div class="grid">
+          <div class="card"><h4>إعادة البناء في كل بيئة</h4><p>بُنيت Staging صباحاً باستخدام Base Image معينة. عند بناء Production مساءً صدر تحديث جديد للـ Base Image، فأصبحت النتيجة مختلفة رغم أن commit واحد.</p></div>
+          <div class="card"><h4>Build once</h4><p>بُنيت الصورة صباحاً وحُفظ Digest. شغّلت Staging ثم Production الـ Digest نفسه، لذلك نعرف أن اختلاف السلوك سببه الإعدادات أو البيانات وليس البناء.</p></div>
+        </div>
+      </section>
+
+      <section id="ci-not-laptop">
+        <h2><span class="section-no">6</span>ابنِ في CI وليس على جهاز المطور</h2>
+        <div class="grid">
+          <div class="card"><h3>مسار يدوي هش</h3><pre><code>Developer Laptop
+  → docker build
+  → docker push
+  → production</code></pre><p>قد يتأثر بملفات محلية وإعدادات غير موثقة، ويصعب إثبات من بنى النسخة وكيف وما الاختبارات التي سبقتها.</p></div>
+          <div class="card"><h3>مسار قابل للتكرار</h3><pre><code>Git Push
+  → CI Tests
+  → Docker Build
+  → Security Scan
+  → Registry
+  → Deploy</code></pre><p>البناء آلي وفي بيئة نظيفة، ومرتبط بالـ commit والسجلات والنتائج.</p></div>
+        </div>
+
+        <h3>ما هو CI؟</h3>
+        <p><bdi dir="ltr">Continuous Integration</bdi> هو عامل آلي يبدأ عند حدث واضح مثل Push أو Pull Request أو Tag. يحصل على آلة مؤقتة ونظيفة، يسحب نسخة محددة من المستودع، وينفذ وصفة محفوظة مع الكود. من الأدوات الشائعة <bdi dir="ltr">GitHub Actions</bdi> و<bdi dir="ltr">GitLab CI</bdi> و<bdi dir="ltr">Jenkins</bdi>.</p>
+
+        <h3>لماذا جهاز المطور غير مناسب ليكون مصنع الإصدارات؟</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المشكلة</th><th>مثال</th><th>كيف يعالجها CI؟</th></tr></thead>
+          <tbody>
+            <tr><td>ملفات غير محفوظة في Git</td><td>ملف محلي يدخل البناء دون أن يعرفه الفريق.</td><td>CI لا يرى إلا محتوى commit.</td></tr>
+            <tr><td>اختلاف الأدوات</td><td>Docker أو Node أو PHP بإصدار مختلف.</td><td>نسخة Runner وActions وBase Image موثقة.</td></tr>
+            <tr><td>Cache مخفية</td><td>البناء ينجح بسبب dependency قديمة في جهازك.</td><td>يبدأ CI من بيئة نظيفة أو Cache معلومة المفتاح.</td></tr>
+            <tr><td>تجاوز الاختبارات</td><td>المطور مستعجل ويدفع Image مباشرة.</td><td>لا تُنشر الصورة إلا بعد نجاح Jobs المطلوبة.</td></tr>
+            <tr><td>أسرار شخصية</td><td>Registry password محفوظ في الجهاز أو shell history.</td><td>تستخدم Secrets محدودة الصلاحية وسجلاتها محجوبة.</td></tr>
+            <tr><td>ضعف التدقيق</td><td>لا نعرف أي أوامر استُخدمت أو من بنى النسخة.</td><td>كل Run له commit ووقت وسجلات ونتيجة.</td></tr>
+            <tr><td>تعطل جهاز المطور</td><td>لا يستطيع الفريق إصدار نسخة عند غياب صاحبه.</td><td>العملية مشتركة وتعمل على Runner مستقل.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>دورة CI خطوة بخطوة</h3>
+        <ol class="steps">
+          <li><strong>Trigger.</strong> يبدأ Workflow عند Push إلى فرع، أو Pull Request، أو إنشاء Tag للإصدار.</li>
+          <li><strong>Checkout.</strong> يسحب CI الـ commit المطلوب فقط إلى Runner مؤقت.</li>
+          <li><strong>Setup.</strong> يجهز إصدارات الأدوات ويستعيد Cache آمنة إن وجدت.</li>
+          <li><strong>Quality gates.</strong> يشغّل الاختبارات والتحليل الساكن وبناء الواجهة. أي فشل يوقف المسار.</li>
+          <li><strong>Docker build.</strong> يبني Image ويضع عليها Tag مشتقاً من Git SHA.</li>
+          <li><strong>Security scan.</strong> يفحص الحزم والثغرات والسياسات قبل النشر.</li>
+          <li><strong>Registry login.</strong> يحصل على Token محدود من Secrets أو OIDC ويسجل الدخول مؤقتاً.</li>
+          <li><strong>Push.</strong> يرفع Image ويحفظ Digest الناتج ليصبح هوية الإصدار.</li>
+          <li><strong>Deploy.</strong> يحدّث Staging لتشغيل Digest، ثم يجري اختبارات ما بعد النشر.</li>
+          <li><strong>Promotion.</strong> بعد موافقة أو شرط آلي، يحدّث Production إلى Digest نفسه.</li>
+        </ol>
+
+        <h3>مثال مبسّط باستخدام GitHub Actions</h3>
+        <p>هذا المثال يوضح الفكرة: عند Push إلى <code dir="ltr">main</code> يسجل الدخول إلى <bdi dir="ltr">GitHub Container Registry</bdi>، يبني الصورة، ثم يرفعها باسم مرتبط بالـ commit.</p>
+        <pre><code>name: Build container image
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run tests
+        run: ./scripts/test.sh
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/acme/myapp:${{ github.sha }}</code></pre>
+        <p>الأسماء والإصدارات هنا مثال تعليمي ويجب تثبيتها ومراجعتها حسب المشروع. خطوة النشر يمكن أن تكون Job لاحقة تستدعي API المنصة أو تحدّث ملف deployment.</p>
+
+        <h3>ما الأسرار التي يحتاجها CI؟</h3>
+        <ul>
+          <li>Token للـ Registry يسمح بدفع الصور فقط.</li>
+          <li>اعتماد للنشر على المنصة بصلاحيات محدودة.</li>
+          <li>مفاتيح توقيع إن كنت توقّع Artifacts.</li>
+        </ul>
+        <div class="callout danger"><strong>لا تضع أسرار Runtime داخل Docker build</strong>كلمة مرور قاعدة البيانات وAPP_KEY ومفاتيح الخدمات تُحقن عند تشغيل Container. إذا نسختها إلى Layer أثناء البناء فقد تبقى قابلة للاستخراج من تاريخ الصورة حتى لو حذفتها في Layer لاحقة.</div>
+
+        <h3>ما الذي نضعه في Pipeline وما الذي نتركه للنشر؟</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المهمة</th><th>Build/CI</th><th>Deploy/Runtime</th></tr></thead>
+          <tbody>
+            <tr><td>تثبيت dependencies</td><td>نعم، داخل Image.</td><td>لا يُعاد عادة.</td></tr>
+            <tr><td>Tests وlint</td><td>نعم، قبل نشر الصورة.</td><td>Smoke tests فقط بعد النشر.</td></tr>
+            <tr><td>بناء assets</td><td>نعم.</td><td>لا.</td></tr>
+            <tr><td>فحص Image</td><td>نعم.</td><td>يمكن استمرار المراقبة لاحقاً.</td></tr>
+            <tr><td>إدخال DB password</td><td>لا.</td><td>نعم عبر Variables.</td></tr>
+            <tr><td>Database migration</td><td>لا تُطبق على Production أثناء Build.</td><td>Pre-deploy أو Release step.</td></tr>
+            <tr><td>Healthcheck</td><td>يمكن اختبار المسار محلياً.</td><td>يُنفذ على النسخة المشغلة فعلياً.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>متى يمكن البناء محلياً؟</h3>
+        <p>البناء المحلي ممتاز للتطوير والتجربة وتشخيص Dockerfile. يمكن أيضاً استخدامه كإجراء طارئ موثق عند تعطل CI. لكنه لا يكون المسار الرسمي المعتاد لإنتاج النسخ؛ المسار الرسمي يجب أن يكون آلياً وقابلاً لإعادة التشغيل من commit معروف.</p>
+        <div class="callout good"><strong>النتيجة المطلوبة</strong>إذا اختفى جهاز كل المطورين، يجب أن يستطيع الفريق أخذ المستودع والأسرار المصرح بها وتشغيل Pipeline والحصول على الإصدار نفسه دون معرفة خطوات سرية محفوظة في ذاكرة شخص.</div>
+      </section>
+
+      <section id="tags">
+        <h2><span class="section-no">7</span>تسمية الصور وتحديد النسخة</h2>
+        <p>لا تعتمد على <code dir="ltr">myapp:latest</code> وحدها؛ الاسم قابل للتغيير ولا يشرح أي commit تعمل حالياً.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الصيغة</th><th>الاستخدام</th><th>الدقة</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">myapp:latest</code></td><td>اسم متحرك مريح للتجارب</td><td><span class="status no">ضعيفة</span></td></tr>
+            <tr><td><code dir="ltr">myapp:1.4.0</code></td><td>إصدار مفهوم للبشر</td><td><span class="status yes">جيدة</span></td></tr>
+            <tr><td><code dir="ltr">myapp:a91f23c</code></td><td>ربط مباشر بـ Git commit</td><td><span class="status yes">جيدة جداً</span></td></tr>
+            <tr><td><code dir="ltr">myapp@sha256:abc123...</code></td><td>تحديد محتوى غير قابل للتبديل</td><td><span class="status yes">الأدق</span></td></tr>
+          </tbody>
+        </table></div>
+        <p>يمكن أن يشير Tag الإصدار وTag الـ commit إلى الصورة نفسها، بينما يثبت Digest المحتوى نفسه بصرف النظر عن الأسماء.</p>
+      </section>
+
+      <section id="data">
+        <h2><span class="section-no">8</span>الصورة ليست مكان البيانات الدائمة</h2>
+        <div class="grid">
+          <div class="card"><h3>داخل Application Image</h3><ul><li>الكود.</li><li>Runtime.</li><li>التبعيات.</li><li>ملفات الواجهة المبنية.</li><li>أمر التشغيل.</li></ul></div>
+          <div class="card"><h3>خارج Image</h3><ul><li>Database.</li><li>Redis.</li><li>Object Storage.</li><li>Message Queue.</li><li>Secrets وEnvironment Variables.</li></ul></div>
+        </div>
+        <div class="callout danger"><strong>قاعدة مهمة</strong>يجب أن تستطيع حذف Container وتشغيل آخر من الصورة دون خسارة بيانات المستخدمين. كل ما يجب أن يبقى يوضع في خدمة أو تخزين دائم خارج الصورة.</div>
+      </section>
+
+      <section id="decision">
+        <h2><span class="section-no">9</span>جدول القرار</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الحالة</th><th>الاختيار المرجح</th><th>السبب</th></tr></thead>
+          <tbody>
+            <tr><td>مشروع شخصي أو MVP</td><td>البناء من الكود</td><td>أسرع وأقل صيانة.</td></tr>
+            <tr><td>API معتادة بتقنية مدعومة</td><td>البناء من الكود غالباً</td><td>لا حاجة لتعقيد إضافي.</td></tr>
+            <tr><td>تعلم أساسيات النشر</td><td>ابدأ بالبناء من الكود</td><td>يفصل المفاهيم الأساسية عن إدارة Docker.</td></tr>
+            <tr><td>تعلم Docker وDevOps</td><td>صورة مسبقة</td><td>تتعلم Dockerfile وRegistry وCI/CD.</td></tr>
+            <tr><td>عدة بيئات إنتاجية</td><td>صورة مسبقة</td><td>بناء واحد وترقية الناتج نفسه.</td></tr>
+            <tr><td>Kubernetes</td><td>صورة مسبقة</td><td>الصورة هي وحدة التشغيل والنشر.</td></tr>
+            <tr><td>متطلبات نظام خاصة</td><td>صورة مسبقة</td><td>تحكم كامل بالـ Runtime والنظام.</td></tr>
+            <tr><td>فريق كبير وسياسات أمنية</td><td>صورة مسبقة</td><td>فحص وتوقيع وتدقيق للإصدارات.</td></tr>
+            <tr><td>قابلية نقل بين المنصات</td><td>صورة مسبقة</td><td>عقد تشغيل موحد.</td></tr>
+            <tr><td>أسرع وصول إلى Production</td><td>البناء من الكود</td><td>إعدادات وبنية أقل.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="learning-path">
+        <h2><span class="section-no">10</span>مسار تعلم مقترح</h2>
+        <ol class="steps">
+          <li><strong>انشر من الكود أولاً.</strong> افهم Source وBuild وVariables وRuntime وDatabase وHealthcheck وLogs.</li>
+          <li><strong>اكتب Dockerfile.</strong> ابنِ الصورة محلياً وشغّل Container مع متغيرات خارجية.</li>
+          <li><strong>استخدم Registry.</strong> ارفع نسخة ذات Tag واضح واسحبها على بيئة أخرى.</li>
+          <li><strong>أتمت البناء.</strong> اجعل GitHub Actions أو GitLab CI يختبر ويبني ويرفع.</li>
+          <li><strong>أضف Staging.</strong> اختبر الصورة ثم رقِّ الصورة نفسها إلى Production.</li>
+          <li><strong>أضف الحماية.</strong> فحص ثغرات، صلاحيات محدودة، توقيع، مراقبة وRollback.</li>
+        </ol>
+        <pre><code>GitHub
+  → CI Tests
+  → Docker Build
+  → Security Scan
+  → Container Registry
+  → Staging
+  → Approval
+  → Production
+  → Monitoring
+  → Rollback</code></pre>
+      </section>
+
+      <section id="summary">
+        <h2><span class="section-no">11</span>الخلاصة العملية</h2>
+        <p>إذا كان هدفك تطوير تطبيق بسرعة، ابدأ ببناء المنصة من الكود. إذا أصبحت تحتاج تكراراً صارماً وقابلية نقل وعدة بيئات وتحكماً بالنظام، انتقل إلى صورة مسبقة وخط CI/CD.</p>
+        <div class="callout good"><strong>المعيار الحقيقي للاحتراف</strong>ليس وجود Docker بحد ذاته، بل أن تكون عملية البناء قابلة للتكرار، والنسخة قابلة للتحديد، والأسرار خارجها، والبيانات دائمة، والنشر قابلاً للتحقق والتراجع.</div>
+        <p><a href="#top">العودة إلى بداية الدليل</a></p>
+      </section>
+
+      <footer class="footer">دليل اختيار استراتيجية النشر — من الكود المصدري إلى صورة قابلة للتشغيل.</footer>
+    </main>
+
+    <nav class="toc" aria-label="فهرس المستند">
+      <h2>الفهرس</h2>
+      <a href="#answer">1. الجواب المباشر</a>
+      <a href="#source-build">2. البناء من الكود</a>
+      <a href="#prebuilt-image">3. الصورة المسبقة</a>
+      <a href="#when">4. متى تصبح أفضل؟</a>
+      <a href="#build-once">5. Build once</a>
+      <a href="#ci-not-laptop">6. البناء في CI</a>
+      <a href="#tags">7. Tags وDigest</a>
+      <a href="#data">8. البيانات الدائمة</a>
+      <a href="#decision">9. جدول القرار</a>
+      <a href="#learning-path">10. مسار التعلم</a>
+      <a href="#summary">11. الخلاصة</a>
+    </nav>
+  </div>
+</body>
+</html>

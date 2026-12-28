@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>دليل نظام Pharmassist — التغييرات وآليات العمل وتسليم الواجهة الأمامية</title>
+  <style>
+    :root {
+      --ink: #17233b;
+      --muted: #5f6b7d;
+      --paper: #ffffff;
+      --canvas: #eef3f6;
+      --brand: #0f766e;
+      --brand-dark: #0b4f4a;
+      --brand-soft: #e8f6f3;
+      --blue: #1e4b8f;
+      --blue-soft: #edf4ff;
+      --amber: #a16207;
+      --amber-soft: #fff8df;
+      --red: #b42318;
+      --red-soft: #fff0ee;
+      --line: #d9e2e8;
+      --code: #102033;
+      --shadow: 0 14px 40px rgba(23, 35, 59, .10);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      direction: rtl;
+      scroll-behavior: smooth;
+      background: var(--canvas);
+    }
+    body {
+      margin: 0;
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: "Droid Arabic Kufi", "Arial", "Tahoma", sans-serif;
+      font-size: 15px;
+      line-height: 2;
+    }
+    h1, h2, h3, h4, p, li, dt, dd, blockquote, th, td, summary, figcaption {
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+    }
+    h1, h2, h3, h4 { line-height: 1.5; margin-top: 0; }
+    h1 { font-size: 34px; letter-spacing: -.4px; }
+    h2 { font-size: 25px; color: var(--brand-dark); }
+    h3 { font-size: 19px; color: var(--blue); }
+    h4 { font-size: 16px; }
+    p { margin: .45rem 0 1rem; }
+    a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    bdi[dir="ltr"], span[dir="ltr"], code[dir="ltr"], .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    code {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .92em;
+      background: #edf1f5;
+      border: 1px solid #dae1e7;
+      border-radius: 6px;
+      padding: 0 .36rem;
+      color: #183153;
+    }
+    pre {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: plaintext;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--code);
+      color: #edf7ff;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      line-height: 1.65;
+      font: 13px/1.7 Consolas, "Courier New", monospace;
+      margin: .75rem 0 1.2rem;
+      border: 1px solid #263b51;
+    }
+    pre code { all: unset; direction: ltr; unicode-bidi: plaintext; }
+    ul, ol { padding-right: 1.4rem; padding-left: 0; margin: .4rem 0 1.1rem; }
+    li { margin: .32rem 0; }
+    .shell { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; padding: 22px; }
+    .document { min-width: 0; }
+    .toc {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+      background: #102d3a;
+      color: #eefbfa;
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+    .toc h2 { color: white; font-size: 18px; margin-bottom: 10px; }
+    .toc a { display: block; color: #d9f3ef; text-decoration: none; padding: 5px 8px; border-radius: 8px; font-size: 13px; line-height: 1.65; }
+    .toc a:hover { background: rgba(255,255,255,.09); }
+    .toc .sub { padding-right: 20px; color: #aacdc9; }
+    .cover, section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      padding: 34px 40px;
+    }
+    .cover {
+      min-height: 540px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(145deg, #0d3b45 0%, #0f766e 58%, #54a89f 100%);
+      color: white;
+      border: none;
+    }
+    .cover::before, .cover::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .cover::before { width: 420px; height: 420px; left: -120px; top: -170px; }
+    .cover::after { width: 270px; height: 270px; right: -90px; bottom: -100px; }
+    .cover > * { position: relative; z-index: 1; }
+    .cover h1 { max-width: 850px; margin-bottom: 20px; }
+    .cover .lead { max-width: 860px; color: #e8fffc; font-size: 18px; }
+    .eyebrow { font-size: 13px; font-weight: bold; letter-spacing: .4px; color: #c8fff8; margin-bottom: 12px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+    .meta span { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.24); padding: 7px 12px; border-radius: 999px; }
+    .section-no { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; border-radius: 11px; color: white; background: var(--brand); margin-left: 8px; font-weight: bold; }
+    .intro { font-size: 16px; color: #39485d; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 20px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { border: 1px solid var(--line); border-radius: 14px; padding: 17px 18px; background: #fbfdfe; break-inside: avoid; }
+    .card h3, .card h4 { margin-bottom: 5px; }
+    .card p:last-child { margin-bottom: 0; }
+    .callout { border-radius: 12px; padding: 14px 17px; margin: 15px 0; border-right: 5px solid var(--blue); background: var(--blue-soft); break-inside: avoid; }
+    .callout.good { border-right-color: var(--brand); background: var(--brand-soft); }
+    .callout.warn { border-right-color: var(--amber); background: var(--amber-soft); }
+    .callout.danger { border-right-color: var(--red); background: var(--red-soft); }
+    .callout strong { display: block; margin-bottom: 2px; }
+    .flow { display: flex; direction: rtl; align-items: stretch; gap: 8px; overflow-x: auto; padding: 5px 0 13px; }
+    .flow-step { min-width: 145px; flex: 1; border: 1px solid #bdd8d4; background: #f4fbfa; border-radius: 12px; padding: 13px; text-align: center; position: relative; }
+    .flow-step strong, .flow-step small { display: block; text-align: center; }
+    .flow-step small { color: var(--muted); line-height: 1.6; }
+    .arrow { display: flex; align-items: center; color: var(--brand); font-size: 23px; font-weight: bold; }
+    .steps { counter-reset: guide; list-style: none; padding: 0; }
+    .steps > li { counter-increment: guide; position: relative; padding: 0 54px 18px 0; min-height: 48px; border-right: 2px solid #d7e6e4; margin-right: 18px; }
+    .steps > li::before { content: counter(guide); position: absolute; right: -19px; top: 0; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--brand); color: white; font-weight: bold; }
+    .steps > li:last-child { border-right-color: transparent; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 13px; }
+    table { width: 100%; border-collapse: collapse; direction: rtl; text-align: right; unicode-bidi: plaintext; background: white; min-width: 680px; }
+    thead { background: #edf6f5; }
+    th, td { direction: rtl; text-align: right; unicode-bidi: plaintext; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { color: #173f46; font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: #fbfcfd; }
+    .status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .status.yes { color: #075e55; background: #dff7f0; }
+    .status.no { color: #9a1c14; background: #ffe6e2; }
+    .status.conditional { color: #8a5700; background: #fff0bf; }
+    .endpoint { direction: ltr; unicode-bidi: isolate; display: inline-block; font: 12px/1.5 Consolas, monospace; color: #153c67; overflow-wrap: anywhere; }
+    .method { direction: ltr; display: inline-block; min-width: 50px; text-align: center; font: bold 11px Consolas, monospace; border-radius: 5px; padding: 3px 6px; color: white; margin-left: 5px; }
+    .get { background: #2563a8; } .post { background: #087f5b; } .put { background: #a16207; } .delete { background: #b42318; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { position: relative; padding-right: 31px; }
+    .checklist li::before { content: "✓"; position: absolute; right: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: bold; }
+    .tag { display: inline-block; border: 1px solid #bfd2dc; background: #f4f8fa; border-radius: 7px; padding: 1px 7px; margin: 2px; color: #31495a; font-size: 12px; }
+    .footer { text-align: center; color: var(--muted); padding: 8px 20px 28px; }
+    .print-btn { position: fixed; left: 22px; bottom: 22px; border: 0; background: var(--ink); color: white; border-radius: 999px; padding: 11px 18px; box-shadow: var(--shadow); cursor: pointer; font-family: inherit; z-index: 5; }
+    .print-btn:hover { background: var(--brand); }
+
+    @media (max-width: 1050px) {
+      .shell { grid-template-columns: 1fr; }
+      .toc { position: relative; top: auto; max-height: none; order: -1; }
+      .grid.three { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      body { font-size: 14px; }
+      .shell { padding: 8px; }
+      .cover, section { padding: 24px 20px; border-radius: 12px; }
+      h1 { font-size: 27px; }
+      h2 { font-size: 21px; }
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .arrow { justify-content: center; transform: rotate(90deg); }
+      .print-btn { display: none; }
+    }
+    @page { size: A4; margin: 16mm 15mm 18mm; }
+    @media print {
+      html, body { background: white; font-size: 10.5pt; }
+      .shell { display: block; max-width: none; padding: 0; }
+      .toc, .print-btn { display: none !important; }
+      .cover, section { box-shadow: none; border-radius: 0; border: 0; margin: 0; padding: 0; }
+      .cover { min-height: 255mm; padding: 25mm 15mm; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      section { page-break-before: always; }
+      .card, .callout, .flow-step, pre, table, tr { break-inside: avoid; page-break-inside: avoid; }
+      .table-wrap { overflow: visible; border-radius: 0; }
+      table { min-width: 0; table-layout: fixed; font-size: 8.8pt; }
+      th, td { overflow-wrap: anywhere; padding: 6px; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body dir="rtl">
+  <button class="print-btn" type="button" onclick="window.print()">طباعة المستند</button>
+  <div class="shell">
+    <main class="document">
+      <header class="cover" id="top">
+        <div class="eyebrow">وثيقة تقنية وتسليم وظيفي</div>
+        <h1>دليل نظام <bdi dir="ltr">Pharmassist</bdi></h1>
+        <p class="lead">شرح التغييرات المنفذة، وآليات البيع والإرجاع والتوريد والمخزون والتقارير خطوة بخطوة، وعقد عمل واضح لفريق الواجهة الأمامية.</p>
+        <div class="meta">
+          <span>الإصدار الموثّق: <bdi dir="ltr">a7b9464</bdi></span>
+          <span>الخلفية: <bdi dir="ltr">Laravel 11 / PHP 8.2</bdi></span>
+          <span>قاعدة الإنتاج: <bdi dir="ltr">MySQL / Railway</bdi></span>
+          <span>تاريخ المراجعة: 16 أيلول 2026</span>
+        </div>
+      </header>
+
+      <section id="purpose">
+        <h2><span class="section-no">0</span>الغرض من هذا المستند</h2>
+        <p class="intro">هذه الوثيقة تشرح النظام الحالي كما هو منفذ في الكود، ولا تصف تصوراً مستقبلياً. وهي موجهة لصاحب المشروع، ولمطور الواجهة الأمامية، ولأي مطور سيصون الـ <bdi dir="ltr">API</bdi> لاحقاً.</p>
+        <div class="grid three">
+          <div class="card"><h3>ماذا تغير؟</h3><p>ملخص منظم للتحسينات الأمنية، والدفعات، والذرية، ودورة التوريد، والسجل المالي.</p></div>
+          <div class="card"><h3>كيف تعمل العمليات؟</h3><p>تفصيل لكل خطوة يرسلها العميل، وما يتحقق منه الخادم، وما يُحفظ في قاعدة البيانات.</p></div>
+          <div class="card"><h3>ماذا يبني الفرونت؟</h3><p>الشاشات، الصلاحيات، الحقول، حالات التحميل والخطأ، وقواعد التكامل مع الخادم.</p></div>
+        </div>
+        <div class="callout good"><strong>حالة التحقق</strong>تم تشغيل الاختبارات بعد إعداد هذه الوثيقة: <bdi dir="ltr">63 tests</bdi> ناجحة و<bdi dir="ltr">1127 assertions</bdi> ناجحة.</div>
+      </section>
+
+      <section id="architecture">
+        <h2><span class="section-no">1</span>الصورة العامة والبنية الحالية</h2>
+        <p>النظام عبارة عن خلفية صيدلية تعتمد <bdi dir="ltr">REST API</bdi>. المصادقة للواجهة الأمامية تتم بواسطة توكنات <bdi dir="ltr">Laravel Sanctum</bdi>، بينما لوحة الإدارة المدمجة تستخدم جلسة ويب مستقلة.</p>
+        <div class="flow" aria-label="مسار الطلب العام">
+          <div class="flow-step"><strong>الواجهة الأمامية</strong><small>ترسل JSON أو ملفاً وتعرض الحالة</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Routes + Middleware</bdi></strong><small>مصادقة وصلاحيات</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Controllers</bdi></strong><small>تحقق من الطلب وتنسيق الرد</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Repositories / Services</bdi></strong><small>قواعد العمل والمعاملات</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">MySQL</bdi></strong><small>بيانات، أقفال، قيود وسجل</small></div>
+        </div>
+        <div class="grid">
+          <div class="card"><h3>المصادقة</h3><p>تسجيل الدخول يعيد توكن <bdi dir="ltr">Bearer</bdi>. كل طلب محمي يرسل الترويسة <code dir="ltr">Authorization: Bearer &lt;token&gt;</code>.</p></div>
+          <div class="card"><h3>الأدوار</h3><p>دوران فعليان: صيدلي مسجل، ومدير يملك <code dir="ltr">is_admin = true</code>. الخادم هو مصدر القرار، وليس إظهار الزر في الواجهة.</p></div>
+          <div class="card"><h3>المخزون</h3><p>المصدر الحقيقي للكمية هو مجموع دفعات الدواء، وليس حقل الكمية القديم في سجل الدواء.</p></div>
+          <div class="card"><h3>الأموال</h3><p>الأسعار والتكاليف والإجماليات محفوظة كقيم <bdi dir="ltr">decimal</bdi> وتُعاد غالباً كسلاسل نصية لحماية الدقة.</p></div>
+        </div>
+        <h3>الصلاحيات الأساسية</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>العملية</th><th>زائر</th><th>صيدلي</th><th>مدير</th></tr></thead>
+          <tbody>
+            <tr><td>عرض الكتالوج والفئات</td><td><span class="status yes">مسموح</span></td><td><span class="status yes">مسموح</span></td><td><span class="status yes">مسموح</span></td></tr>
+            <tr><td>البيع وإنشاء طلب توريد</td><td><span class="status no">مرفوض</span></td><td><span class="status yes">مسموح</span></td><td><span class="status yes">مسموح</span></td></tr>
+            <tr><td>إرجاع فاتورة</td><td><span class="status no">مرفوض</span></td><td><span class="status conditional">فواتيره فقط</span></td><td><span class="status yes">أي فاتورة</span></td></tr>
+            <tr><td>إدارة الأدوية والحسابات والتسعير والتقارير</td><td><span class="status no">مرفوض</span></td><td><span class="status no">مرفوض</span></td><td><span class="status yes">مسموح</span></td></tr>
+            <tr><td>استلام طلب توريد معتمد</td><td><span class="status no">مرفوض</span></td><td><span class="status conditional">طلبه فقط</span></td><td><span class="status yes">أي طلب</span></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="changes">
+        <h2><span class="section-no">2</span>التغييرات التي نُفذت في المشروع</h2>
+        <div class="grid">
+          <article class="card"><h3>1. إغلاق إنشاء المدير العام</h3><p>لم يعد الزائر يستطيع إنشاء صيدلي أو تمرير <code dir="ltr">is_admin</code>. المدير المسجل وحده ينشئ الصيادلة، والخادم يفرض أن الحساب الجديد صيدلي عادي. المدير الأول يُنشأ بأمر إعداد تفاعلي منفصل.</p></article>
+          <article class="card"><h3>2. صلاحيات على مستوى الـ API</h3><p>أضيفت قواعد <code dir="ltr">pharmacy-work</code> و<code dir="ltr">manage-pharmacy</code> وقواعد ملكية الفاتورة وطلب التوريد. الزائر يحصل على <code dir="ltr">401</code>، والمستخدم بلا صلاحية يحصل على <code dir="ltr">403</code>.</p></article>
+          <article class="card"><h3>3. إصلاح تحديث كلمة المرور</h3><p>أصبحت كلمة المرور تُشفّر مرة واحدة في الـ <bdi dir="ltr">Repository</bdi>. تم اختبار نجاح الدخول بالكلمة الجديدة ورفض القديمة، وعدم تغيير كلمة المرور عند تحديث حقول أخرى.</p></article>
+          <article class="card"><h3>4. معاملات ذرية وأقفال</h3><p>البيع والإرجاع والاستلام والتسعير والتعديلات تجري داخل <bdi dir="ltr">database transactions</bdi> مع <code dir="ltr">lockForUpdate</code>. فشل أي جزء يعيد العملية كلها.</p></article>
+          <article class="card"><h3>5. تتبع الدفعات</h3><p>أضيف جدول <code dir="ltr">medicine_batches</code> برقم الدفعة، الصلاحية، الكمية المتاحة، تكلفة الشراء والحالة. رقم الدفعة فريد داخل الدواء نفسه.</p></article>
+          <article class="card"><h3>6. بيع حسب FEFO</h3><p>الخادم يختار أول دفعة صالحة أقرب انتهاء، ثم يوزع الطلب على أكثر من دفعة عند الحاجة. الدفعات المنتهية أو المحجورة لا تدخل في البيع.</p></article>
+          <article class="card"><h3>7. حفظ توزيع الفاتورة</h3><p>كل بند فاتورة يحفظ توزيعه في <code dir="ltr">sale_item_batch_allocations</code> مع الكمية وتكلفة الدفعة وقت البيع. سعر البيع يُحفظ أيضاً داخل بند الفاتورة.</p></article>
+          <article class="card"><h3>8. إرجاع إلى الدفعة الأصلية</h3><p>الإرجاع مرتبط ببند الفاتورة وتخصيص الدفعة. الصالح يعاد إلى الدفعة الأصلية إن بقيت قابلة للبيع، بينما التالف والمنتهي يسجلان بلا زيادة مخزون.</p></article>
+          <article class="card"><h3>9. دورة توريد واضحة</h3><p>الحالات أصبحت رموزاً مفهومة: <code dir="ltr">requested → priced → approved → received</code>، مع <code dir="ltr">rejected</code> و<code dir="ltr">cancelled</code>. كل انتقال يسجل المنفذ والوقت والسبب.</p></article>
+          <article class="card"><h3>10. فصل التسعير عن الاستلام</h3><p>رفع ملف السعر يحدّث تكلفة عناصر الطلب فقط. لا يزيد المخزون إلا عند الاستلام الفعلي مع رقم دفعة وصلاحية وكمية مستلمة.</p></article>
+          <article class="card"><h3>11. سجل مخزون موحد</h3><p>كل بيع أو استلام أو إرجاع أو تلف أو تصحيح يضيف حركة تشرح الكمية قبل وبعد والمصدر والمستخدم والوقت. الحركات المرتبطة بالدفعات غير قابلة للتعديل أو الحذف.</p></article>
+          <article class="card"><h3>12. تمثيل مالي دقيق</h3><p>تم استبدال الحساب العشري غير الدقيق بقيم <bdi dir="ltr">decimal</bdi> وحساب داخلي بالسنت. فُصل سعر البيع عن تكلفة الشراء وأضيف تقرير هامش معروف التكلفة.</p></article>
+          <article class="card"><h3>13. Seeders جديدة</h3><p>أضيفت ثلاث شركات سورية موثقة واثنا عشر منتجاً و24 دفعة تجريبية وموردان تجريبيان. الحسابات المعروفة لا تُزرع في الإنتاج.</p></article>
+          <article class="card"><h3>14. اختبارات وتسليم وتشغيل</h3><p>أضيفت اختبارات للصلاحيات والذرية والتزامن والدفعات والإرجاع والتوريد والمال، ومجموعة <bdi dir="ltr">Postman</bdi>، وإعداد نشر <bdi dir="ltr">Railway</bdi> مع فحص <code dir="ltr">/up</code>.</p></article>
+        </div>
+      </section>
+
+      <section id="data-model">
+        <h2><span class="section-no">3</span>خريطة البيانات المهمة</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الجدول</th><th>دوره</th><th>أهم علاقة</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">medicines</code></td><td>تعريف الدواء وسعر البيع الحالي والحد الأدنى.</td><td>دواء واحد يملك عدة دفعات.</td></tr>
+            <tr><td><code dir="ltr">medicine_batches</code></td><td>الكمية الفعلية لكل دفعة وصلاحيتها وتكلفة شرائها وحالتها.</td><td>ترتبط بالبيع والاستلام وسجل الحركات.</td></tr>
+            <tr><td><code dir="ltr">sales / sale_items</code></td><td>رأس الفاتورة وبنودها، مع لقطة سعر البيع وقت العملية.</td><td>كل بند يملك تخصيص دفعة واحداً أو أكثر.</td></tr>
+            <tr><td><code dir="ltr">sale_item_batch_allocations</code></td><td>يحدد كم وحدة خرجت من كل دفعة ويحفظ تكلفة الشراء وقت البيع.</td><td>هو المرجع الأساسي للإرجاع.</td></tr>
+            <tr><td><code dir="ltr">medicine_returns</code></td><td>يسجل الكمية المرتجعة، المعاد تخزينها فعلياً، الحالة والسبب والمنفذ.</td><td>يرتبط بتخصيص الدفعة الأصلي.</td></tr>
+            <tr><td><code dir="ltr">purchases / purchase_items</code></td><td>طلب التوريد وكمياته وتكلفة الوحدة بعد التسعير.</td><td>يتحول عبر حالات محددة وله إيصال واحد كحد أقصى.</td></tr>
+            <tr><td><code dir="ltr">purchase_status_transitions</code></td><td>تاريخ غير قابل للتعديل لكل انتقال حالة.</td><td>يسجل الحالة السابقة واللاحقة والمنفذ.</td></tr>
+            <tr><td><code dir="ltr">purchase_receipts</code></td><td>إثبات الاستلام الفعلي.</td><td>كل سطر استلام يدخل كمية إلى دفعة محددة.</td></tr>
+            <tr><td><code dir="ltr">stock_movements</code></td><td>دفتر حركة متسلسل يفسر رصيد أي دفعة.</td><td>كل حركة مرتبطة بمصدر واحد فريد.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout"><strong>قاعدة محورية</strong>لا يجب على أي واجهة أو مطور تعديل كمية الدواء أو الدفعة مباشرة. كل تغيير مخزون يمر من عملية عمل واضحة تكتب حركة في السجل.</div>
+      </section>
+
+      <section id="auth">
+        <h2><span class="section-no">4</span>المصادقة والحسابات</h2>
+        <h3>تسجيل الدخول</h3>
+        <pre><code>POST /api/Login
+Content-Type: application/json
+
+{
+  "username": "laith_admin",
+  "password": "********"
+}</code></pre>
+        <p>عند النجاح يعيد الخادم المستخدم، قيمة <code dir="ltr">Is_admin</code> والتوكن. تحفظ الواجهة التوكن وتضيفه لكل طلب محمي.</p>
+        <pre><code>Authorization: Bearer &lt;token&gt;
+Accept: application/json</code></pre>
+        <h3>إنشاء الحسابات</h3>
+        <ol class="steps">
+          <li>المدير يفتح شاشة الموظفين ويملأ الاسم واسم المستخدم والهاتف والراتب وكلمة المرور.</li>
+          <li>الواجهة ترسل <code dir="ltr">POST /api/RegisterPharmasict</code>. اسم المسار يحتوي خطأ إملائياً قديماً ويجب استخدامه كما هو حالياً.</li>
+          <li>الخادم يتأكد أن المرسل مدير، ويتجاهل أي <code dir="ltr">is_admin</code> قادم من العميل.</li>
+          <li>يُنشأ الحساب دائماً كصيدلي عادي. لا توجد واجهة عامة لإنشاء مدير.</li>
+        </ol>
+        <div class="callout warn"><strong>المدير الأول</strong>يُنشأ مرة واحدة من الخادم بواسطة <code dir="ltr">php artisan pharmacists:create-first-admin</code>. إذا كان هناك مدير مسبقاً يرفض الأمر إنشاء مدير ثانٍ.</div>
+        <h3>تحديث كلمة المرور</h3>
+        <p>عند إرسال حقل <code dir="ltr">password</code> إلى مسار تحديث الصيدلي، يشفّره الخادم مرة واحدة. إذا لم يُرسل الحقل تبقى الكلمة القديمة. القيمة الفارغة مرفوضة.</p>
+      </section>
+
+      <section id="sale">
+        <h2><span class="section-no">5</span>آلية البيع خطوة بخطوة</h2>
+        <h3>ما يفعله الفرونت قبل الإرسال</h3>
+        <ol class="steps">
+          <li>يجلب الأدوية من <code dir="ltr">GET /api/medicines</code> ويعرض <code dir="ltr">sellable_quantity</code> للمستخدم.</li>
+          <li>يبني سلة من <code dir="ltr">medicine_id</code> وكمية صحيحة موجبة. يُفضّل دمج تكرار الدواء في سطر واحد بصرياً.</li>
+          <li>ينشئ معرّف <bdi dir="ltr">UUID</bdi> للعملية ويحفظه مؤقتاً. إذا ضاعت الاستجابة يعيد نفس الطلب بنفس المعرّف.</li>
+          <li>لا يرسل سعراً ولا رقم دفعة؛ الخادم يقرأ السعر الحالي ويختار الدفعات.</li>
+        </ol>
+        <h3>الطلب</h3>
+        <pre><code>POST /api/SellMedicine
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "request_id": "9157c2d5-53da-4aa1-8e7e-f0a51c7dbb61",
+  "items": [
+    { "medicine_id": 1, "quantity": 7 },
+    { "medicine_id": 5, "quantity": 2 }
+  ]
+}</code></pre>
+        <h3>ما يفعله الخادم داخل العملية</h3>
+        <ol class="steps">
+          <li>يتحقق من التوكن وصلاحية <code dir="ltr">pharmacy-work</code> وصحة الحقول.</li>
+          <li>إذا كان <code dir="ltr">request_id</code> مستخدماً لنفس المستخدم ونفس البنود، يعيد الفاتورة السابقة بلا خصم جديد. إذا اختلفت البنود يرفض الطلب.</li>
+          <li>يجمع كميات الأسطر المتكررة لنفس الدواء قبل فحص المخزون.</li>
+          <li>يقفل سجلات الأدوية بترتيب ثابت، ما يمنع عمليتي بيع متزامنتين من تجاوز المتاح.</li>
+          <li>يجلب فقط الدفعات بحالة <code dir="ltr">available</code>، ذات كمية موجبة، وصلاحية تساوي اليوم أو بعده.</li>
+          <li>يرتب الدفعات حسب تاريخ الصلاحية تصاعدياً، ثم حسب رقم السجل عند تساوي التاريخ.</li>
+          <li>إذا كان مجموع الدفعات الصالحة أقل من المطلوب، يرفض العملية كاملة ولا ينشئ فاتورة أو حركة.</li>
+          <li>يحسِب الإجمالي بالسنت اعتماداً على سعر الدواء الحالي، ثم ينشئ رأس الفاتورة.</li>
+          <li>ينشئ كل بند ويحفظ سعر الوحدة داخل <code dir="ltr">sale_items.price</code> كي لا يتغير تاريخ الفاتورة لاحقاً.</li>
+          <li>يوزع كمية البند على الدفعات المخطط لها، ويحفظ كل جزء في <code dir="ltr">sale_item_batch_allocations</code>.</li>
+          <li>لكل تخصيص، يضيف حركة <code dir="ltr">sale</code> بقيمة سالبة مع الكمية قبل وبعد وتكلفة الدفعة.</li>
+          <li>ينفذ كل ما سبق في معاملة واحدة. أي خطأ يعيد الفاتورة والبنود والحركات والمخزون إلى ما قبل العملية.</li>
+        </ol>
+        <h3>مثال FEFO</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الدفعة</th><th>الصلاحية</th><th>المتاح قبل البيع</th><th>طلب 7 وحدات</th><th>المتاح بعد البيع</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr">BATCH-A</bdi></td><td><bdi dir="ltr">2026-12-31</bdi></td><td>5</td><td>5</td><td>0</td></tr>
+            <tr><td><bdi dir="ltr">BATCH-B</bdi></td><td><bdi dir="ltr">2027-08-31</bdi></td><td>10</td><td>2</td><td>8</td></tr>
+          </tbody>
+        </table></div>
+        <h3>نتيجة النجاح والمتابعة</h3>
+        <pre><code>{
+  "status": true,
+  "message": "Sale operation completed successfully",
+  "sale_id": 42,
+  "pharmacist_id": 3
+}</code></pre>
+        <p>بعد النجاح يجب أن يطلب الفرونت <code dir="ltr">GET /api/sales/42</code> لعرض فاتورة موثوقة فيها السعر وتوزيع الدفعات ومعرّف كل تخصيص.</p>
+        <div class="callout warn"><strong>حالات الفشل المهمة</strong><code dir="ltr">409</code> عند عدم كفاية المخزون أو تعارض إعادة استخدام المعرّف، <code dir="ltr">422</code> عند خطأ التحقق، <code dir="ltr">401/403</code> عند مشكلة مصادقة أو صلاحية.</div>
+      </section>
+
+      <section id="return">
+        <h2><span class="section-no">6</span>آلية الإرجاع Refund خطوة بخطوة</h2>
+        <h3>التحضير في الواجهة</h3>
+        <ol class="steps">
+          <li>تفتح الواجهة الفاتورة بواسطة <code dir="ltr">GET /api/sales/{saleId}</code>.</li>
+          <li>تعرض كل بند والكمية والسعر، ثم تعرض تخصيصات الدفعات الموجودة في الحقل <code dir="ltr">batches</code>.</li>
+          <li>إذا كان البند خارجاً من دفعة واحدة يمكن اختيارها تلقائياً. إذا كان موزعاً على أكثر من دفعة، يجب أن يحدد المستخدم التخصيص الأصلي للكمية المرتجعة.</li>
+          <li>يختار المستخدم الحالة: صالح لإعادة التخزين، تالف، أو منتهي، ويكتب سبباً واضحاً.</li>
+          <li>ينشئ الفرونت <bdi dir="ltr">UUID</bdi> جديداً ويحافظ عليه عند إعادة المحاولة لنفس الإرجاع.</li>
+        </ol>
+        <h3>الطلب المفرد</h3>
+        <pre><code>POST /api/ReturnMedicine
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "request_id": "85bc585b-8f4a-4afd-839c-301850a929d5",
+  "sale_id": 42,
+  "sale_item_id": 81,
+  "sale_item_batch_allocation_id": 103,
+  "quantity_returned": 1,
+  "reason": "العلبة غير مفتوحة والزبون أحضر الفاتورة",
+  "condition": "restockable"
+}</code></pre>
+        <h3>ما يفعله الخادم</h3>
+        <ol class="steps">
+          <li>يتأكد أن المستخدم هو صاحب الفاتورة أو مدير.</li>
+          <li>يقفل الفاتورة، ثم يفحص هل استُخدم <code dir="ltr">request_id</code> سابقاً.</li>
+          <li>يتأكد أن بند البيع تابع لنفس الفاتورة وأن تخصيص الدفعة تابع لنفس البند.</li>
+          <li>يجمع الكمية المطلوبة لكل تخصيص حتى لو ظهر التخصيص أكثر من مرة في الطلب.</li>
+          <li>يطرح كل الإرجاعات السابقة من كمية التخصيص المباعة. لا يسمح بإرجاع أكثر من الباقي.</li>
+          <li>يقفل الدواء والدفعة الأصلية لمنع تعارض إرجاعين متزامنين.</li>
+          <li>ينشئ سجل الإرجاع مع الكمية المرتجعة والكمية التي عادت فعلياً للمخزون والحالة والسبب والمنفذ والوقت.</li>
+          <li>إذا كانت الحالة <code dir="ltr">restockable</code> وكانت الدفعة الأصلية متاحة وغير منتهية، يعيد الكمية إليها ويسجل حركة <code dir="ltr">return_restock</code>.</li>
+          <li>في بقية الحالات يسجل حركة <code dir="ltr">return_unsellable</code> بصفر تغيير في المخزون، مع حفظ عدد الوحدات المرتجعة.</li>
+          <li>تُحفظ كل الأسطر والحركات وتحديثات المخزون في معاملة واحدة.</li>
+        </ol>
+        <h3>مصفوفة حالة الدواء المرتجع</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>القيمة المرسلة</th><th>المعنى</th><th>هل يزيد المخزون؟</th><th>شرط إضافي</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">restockable</code></td><td>صالح للبيع مجدداً</td><td><span class="status conditional">نعم عند الأهلية</span></td><td>الدفعة الأصلية متاحة وصلاحيتها اليوم أو بعده.</td></tr>
+            <tr><td><code dir="ltr">damaged</code></td><td>تالف</td><td><span class="status no">لا</span></td><td>يسجل كإرجاع غير قابل للبيع.</td></tr>
+            <tr><td><code dir="ltr">expired</code></td><td>منتهي</td><td><span class="status no">لا</span></td><td>يسجل كإرجاع غير قابل للبيع.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout good"><strong>إعادة المحاولة الآمنة</strong>أول نجاح يعيد <code dir="ltr">201</code> و<code dir="ltr">replayed: false</code>. إعادة نفس الجسم ونفس المعرّف تعيد <code dir="ltr">200</code> و<code dir="ltr">replayed: true</code> بلا زيادة ثانية للمخزون.</div>
+      </section>
+
+      <section id="supply">
+        <h2><span class="section-no">7</span>طلبات التوريد ودورة الحالات</h2>
+        <div class="flow" aria-label="دورة التوريد">
+          <div class="flow-step"><strong><bdi dir="ltr">Requested</bdi></strong><small>طلب كميات</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Priced</bdi></strong><small>استيراد تكلفة</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Approved</bdi></strong><small>موافقة مدير</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Received</bdi></strong><small>استلام دفعات</small></div>
+        </div>
+        <p>الحالات <code dir="ltr">received</code> و<code dir="ltr">rejected</code> و<code dir="ltr">cancelled</code> نهائية. لا يوجد مسار عام يتيح للعميل كتابة الحالة أو رقمها مباشرة.</p>
+
+        <h3>7.1 إنشاء الطلب</h3>
+        <pre><code>POST /api/SupplyRequest
+Authorization: Bearer &lt;token&gt;
+
+{
+  "sale_representative_id": 1,
+  "items": [
+    { "medicine_name": "Unadol 500 mg film-coated tablets", "quantity": 20 },
+    { "medicine_name": "Empa 10 mg film-coated tablets", "quantity": 10 }
+  ]
+}</code></pre>
+        <ol class="steps">
+          <li>الصيدلي يختار المورد من <code dir="ltr">GET /api/SalesRep</code> والأدوية من الكتالوج.</li>
+          <li>الخادم يحل اسم الدواء إلى سجل واحد؛ الاسم الغامض أو غير الموجود مرفوض.</li>
+          <li>ينشئ طلباً بحالة <code dir="ltr">requested</code> وبنوداً أسعارها صفر مؤقتاً.</li>
+          <li>يسجل انتقال الإنشاء مع اسم الصيدلي ووقته.</li>
+          <li>ينشئ ملف <bdi dir="ltr">Excel</bdi> خاصاً يحوي الطلب ويرسله بالبريد إن كانت خدمة البريد مفعلة.</li>
+        </ol>
+
+        <h3>7.2 استيراد ملف السعر</h3>
+        <p>المدير يرفع ملف <bdi dir="ltr">xlsx/xls</bdi> إلى <code dir="ltr">POST /api/purchases/{id}/price</code> كحقل <code dir="ltr">file</code> ضمن <code dir="ltr">multipart/form-data</code>.</p>
+        <ul>
+          <li>الرؤوس المطلوبة حرفياً: <code dir="ltr">Purchase_id, Medicine_id, Medicine Name, Quantity, Price</code>.</li>
+          <li>معرّف الطلب والدواء والاسم والكمية يجب أن تطابق الطلب تماماً.</li>
+          <li>لا يُسمح بسطر زائد أو ناقص أو دواء مكرر.</li>
+          <li>حقل <code dir="ltr">Price</code> هو إجمالي سعر السطر، ويجب أن ينتج عنه سعر وحدة صحيح بالسنت عند قسمته على الكمية.</li>
+          <li>النجاح يغيّر الحالة إلى <code dir="ltr">priced</code> ويحدث تكلفة عناصر الطلب فقط. لا يزيد أي مخزون.</li>
+        </ul>
+
+        <h3>7.3 القرار</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>من</th><th>الإجراء</th><th>إلى</th><th>المنفذ</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">priced</code></td><td><span class="endpoint">POST /api/purchases/{id}/approve</span></td><td><code dir="ltr">approved</code></td><td>مدير</td></tr>
+            <tr><td><code dir="ltr">priced</code></td><td><span class="endpoint">POST /api/purchases/{id}/reject</span> مع سبب</td><td><code dir="ltr">rejected</code></td><td>مدير</td></tr>
+            <tr><td><code dir="ltr">requested</code></td><td><span class="endpoint">POST /api/purchases/{id}/cancel</span> مع سبب</td><td><code dir="ltr">cancelled</code></td><td>صاحب الطلب أو مدير</td></tr>
+            <tr><td><code dir="ltr">priced / approved</code></td><td><span class="endpoint">POST /api/purchases/{id}/cancel</span> مع سبب</td><td><code dir="ltr">cancelled</code></td><td>مدير فقط</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>7.4 الاستلام الفعلي</h3>
+        <pre><code>POST /api/purchases/17/receive
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "batches": [
+    {
+      "purchase_item_id": 31,
+      "medicine_id": 1,
+      "batch_number": "SUP-2026-091",
+      "expiration_date": "2028-05-31",
+      "quantity_received": 20
+    }
+  ]
+}</code></pre>
+        <ol class="steps">
+          <li>يقبل الخادم الاستلام فقط لطلب <code dir="ltr">approved</code> لم يُستلم من قبل.</li>
+          <li>يتأكد أن كل سطر دفعة تابع لبند الطلب الصحيح، وأن إجمالي المستلم لا يتجاوز المطلوب.</li>
+          <li>يمكن استلام أقل من المطلوب؛ يظهر الفرق في <code dir="ltr">quantity_short</code>. تصبح العملية نهائية ولا يوجد استلام ثانٍ لنفس الطلب.</li>
+          <li>إذا كانت الدفعة جديدة ينشئها. إذا كانت موجودة، يجب أن تتطابق الصلاحية والحالة والتكلفة.</li>
+          <li>ينشئ إيصال الاستلام وسطوره، ثم يسجل حركة <code dir="ltr">receipt</code> لكل دفعة.</li>
+          <li>يزيد المخزون ويحوّل الحالة إلى <code dir="ltr">received</code> في المعاملة نفسها.</li>
+          <li>أي إعادة استلام تعيد <code dir="ltr">409</code> ولا تضيف المخزون مرتين.</li>
+        </ol>
+
+        <h3>7.5 قراءة الحالة والتاريخ</h3>
+        <p>يستخدم الفرونت <code dir="ltr">GET /api/purchases/{id}/lifecycle</code>. الرد يحتوي الحالة، عناصر الطلب، المطلوب والمستلم والناقص، وتاريخ الانتقالات بالمنفذ والوقت والسبب.</p>
+      </section>
+
+      <section id="ledger">
+        <h2><span class="section-no">8</span>سجل المخزون والتلف وتصحيح الجرد</h2>
+        <p>السجل هو دفتر غير قابل للتعديل. كل سطر يوضح لماذا تغيرت دفعة معينة ومن نفذ التغيير وما كان الرصيد قبله وبعده.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>نوع الحركة</th><th>أثر الكمية</th><th>المصدر</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">opening</code></td><td>موجب</td><td>رصيد افتتاحي لدفعة تجريبية أو قائمة.</td></tr>
+            <tr><td><code dir="ltr">receipt</code></td><td>موجب</td><td>سطر إيصال توريد.</td></tr>
+            <tr><td><code dir="ltr">sale</code></td><td>سالب</td><td>تخصيص دفعة في بند فاتورة.</td></tr>
+            <tr><td><code dir="ltr">return_restock</code></td><td>موجب</td><td>إرجاع صالح عاد إلى الدفعة.</td></tr>
+            <tr><td><code dir="ltr">return_unsellable</code></td><td>صفر</td><td>إرجاع مسجل لكنه غير قابل للبيع.</td></tr>
+            <tr><td><code dir="ltr">damage</code></td><td>سالب</td><td>إتلاف موثق بسبب.</td></tr>
+            <tr><td><code dir="ltr">adjustment_positive / adjustment_negative</code></td><td>موجب أو سالب</td><td>فرق جرد موثق بسبب.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>قراءة السجل</h3>
+        <p><code dir="ltr">GET /api/batches/{batchId}/movements</code> يعيد الحركات مرتبة، الرصيد المحسوب، الرصيد الحالي، وقيمة <code dir="ltr">consistent</code>. يجب أن تكون صحيحة دائماً.</p>
+        <h3>تصحيح الجرد</h3>
+        <pre><code>POST /api/batches/12/adjustments
+
+{
+  "request_id": "4d1fb51a-fbad-46c3-8f13-3efbf2b0a795",
+  "quantity_delta": -2,
+  "reason": "فرق بعد الجرد اليدوي"
+}</code></pre>
+        <h3>التلف</h3>
+        <p>المسار <code dir="ltr">POST /api/batches/{batchId}/damage</code> يقبل <code dir="ltr">quantity_delta</code> سالباً فقط وسبباً إلزامياً. كلا المسارين للمدير فقط ولا يسمحان بجعل الرصيد سالباً.</p>
+      </section>
+
+      <section id="reports">
+        <h2><span class="section-no">9</span>التقارير والأموال</h2>
+        <h3>قواعد تمثيل المال</h3>
+        <ul>
+          <li>القيم المالية المرسلة تقبل صفر إلى منزلتين عشريتين ولا تُقرب تلقائياً.</li>
+          <li>الفرونت يعامل القيمة مثل <code dir="ltr">"19.00"</code> كسلسلة مالية، ولا يعتمد على <bdi dir="ltr">JavaScript float</bdi> للحسابات النهائية.</li>
+          <li><code dir="ltr">medicines.price</code> هو سعر البيع الحالي.</li>
+          <li><code dir="ltr">purchase_items.price</code> و<code dir="ltr">medicine_batches.unit_purchase_cost</code> هما تكلفة الشراء.</li>
+          <li><code dir="ltr">sale_items.price</code> لقطة سعر البيع، و<code dir="ltr">unit_purchase_cost_at_sale</code> لقطة التكلفة عند الخروج.</li>
+        </ul>
+        <h3>المسارات</h3>
+        <ul>
+          <li><code dir="ltr">GET /api/reports/net-sales</code> — كامل الفترة.</li>
+          <li><code dir="ltr">GET /api/reports/daily/{YYYY-MM-DD}</code> — يوم محدد.</li>
+          <li><code dir="ltr">GET /api/reports/monthly/{year}/{month}</code> — شهر محدد.</li>
+        </ul>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الحقل</th><th>المعنى</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">gross_sales</code></td><td>إجمالي الفواتير قبل المرتجعات.</td></tr>
+            <tr><td><code dir="ltr">returns_at_invoice_price</code></td><td>قيمة المرتجعات بسعر البيع المحفوظ في الفاتورة.</td></tr>
+            <tr><td><code dir="ltr">net_sales</code></td><td>المبيعات الإجمالية ناقص المرتجعات.</td></tr>
+            <tr><td><code dir="ltr">sold_batch_cost_known</code></td><td>تكلفة الدفعات المباعة التي نملك لها تكلفة موثوقة.</td></tr>
+            <tr><td><code dir="ltr">unsellable_return_loss_known</code></td><td>تكلفة المرتجعات غير القابلة للبيع.</td></tr>
+            <tr><td><code dir="ltr">disposal_loss_known</code></td><td>خسارة التلف المسجل.</td></tr>
+            <tr><td><code dir="ltr">count_shortage_loss_known</code></td><td>خسارة النقص الناتج من تصحيح الجرد.</td></tr>
+            <tr><td><code dir="ltr">gross_margin_after_losses</code></td><td>هامش البضاعة بعد الخسائر المعروفة؛ ليس ربحاً محاسبياً نهائياً.</td></tr>
+            <tr><td><code dir="ltr">margin_complete</code></td><td>هل كل الوحدات الداخلة بالحساب لها تكلفة موثوقة؟</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warn"><strong>قاعدة عرض</strong>إذا كانت <code dir="ltr">margin_complete = false</code> يكون الهامش <code dir="ltr">null</code>. يجب أن تعرض الواجهة «التكلفة غير مكتملة» بدلاً من تحويلها إلى صفر.</div>
+      </section>
+
+      <section id="catalog">
+        <h2><span class="section-no">10</span>الكتالوج وبقية العمليات</h2>
+        <h3>قراءة الأدوية</h3>
+        <p>المسارات العامة تعرض الأدوية والتفاصيل والبحث والفئات. يعرض كل دواء:</p>
+        <div class="grid three">
+          <div class="card"><h4><code dir="ltr">quantity_in_stock</code></h4><p>مجموع كل الدفعات، بما فيها دفعات قد لا تكون قابلة للبيع.</p></div>
+          <div class="card"><h4><code dir="ltr">sellable_quantity</code></h4><p>الكمية المتاحة فعلياً من دفعات صالحة وحالتها متاحة.</p></div>
+          <div class="card"><h4><code dir="ltr">price</code></h4><p>سعر البيع الحالي كسلسلة عشرية.</p></div>
+        </div>
+        <h3>إضافة دواء</h3>
+        <p>المدير يرسل الاسم، اسم الشركة، قائمة الفئات، الوصفة، تواريخ الإنتاج والانتهاء، الاسم العلمي، السعر والحد الأدنى. يجب أن تكون <code dir="ltr">quantity_in_stock = 0</code>؛ المخزون يدخل لاحقاً عبر استلام دفعة.</p>
+        <h3>تعديل دواء</h3>
+        <p>يسمح بتعديل بيانات الكتالوج والسعر، لكنه يمنع حقل المخزون. تغيير سعر الدواء لا يغير أسعار الفواتير القديمة.</p>
+        <h3>ملفات المستخدمين وجهات الاتصال</h3>
+        <p>الصيدلي يستطيع قراءة ملفه وجهات اتصال الصيادلة والموردين. المدير يستطيع عرض جميع الصيادلة وتعديلهم وحذفهم، لكنه لا يستطيع حذف حسابه الحالي.</p>
+      </section>
+
+      <section id="frontend">
+        <h2><span class="section-no">11</span>دليل الواجهة الأمامية</h2>
+        <h3>11.1 إعداد عميل الـ API</h3>
+        <p>ضع العنوان في متغير بيئة، من دون شرطة أخيرة:</p>
+        <pre><code>VITE_API_BASE_URL=https://pharmassist-test.up.railway.app</code></pre>
+        <p>أنشئ طبقة عميل واحدة تضيف <code dir="ltr">Accept: application/json</code> والتوكن، وتحوّل أخطاء الشبكة إلى شكل موحد داخل الفرونت.</p>
+        <pre><code>// Pseudocode
+api.request({
+  baseURL: env.API_BASE_URL,
+  headers: {
+    Accept: "application/json",
+    Authorization: token ? `Bearer ${token}` : undefined
+  }
+})</code></pre>
+
+        <h3>11.2 الشاشات المقترحة</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الشاشة</th><th>المستخدم</th><th>المسارات الرئيسية</th><th>السلوك المطلوب</th></tr></thead>
+          <tbody>
+            <tr><td>تسجيل الدخول</td><td>الجميع</td><td><span class="endpoint">POST /api/Login</span></td><td>حفظ التوكن والدور ثم الانتقال للواجهة المناسبة.</td></tr>
+            <tr><td>الكتالوج</td><td>الجميع</td><td><span class="endpoint">GET /api/medicines</span></td><td>بحث، تصفية، وإظهار المتاح للبيع.</td></tr>
+            <tr><td>نقطة البيع</td><td>صيدلي ومدير</td><td><span class="endpoint">POST /api/SellMedicine</span></td><td>سلة، منع النقر المكرر، UUID ثابت للمحاولة، ثم عرض الفاتورة.</td></tr>
+            <tr><td>الفواتير</td><td>صيدلي ومدير</td><td><span class="endpoint">GET /api/GetPharmacistSales</span></td><td>الصيدلي يرى فواتيره؛ المدير يرى الجميع.</td></tr>
+            <tr><td>تفاصيل فاتورة وإرجاع</td><td>المالك أو المدير</td><td><span class="endpoint">GET /api/sales/{id}</span><br><span class="endpoint">POST /api/ReturnMedicine</span></td><td>عرض تخصيصات الدفعات، المتبقي القابل للإرجاع، الحالة والسبب.</td></tr>
+            <tr><td>طلبات التوريد</td><td>صيدلي ومدير</td><td><span class="endpoint">POST /api/SupplyRequest</span><br><span class="endpoint">GET /api/GetPharmacistPurchase</span></td><td>إنشاء ومتابعة طلبات المستخدم.</td></tr>
+            <tr><td>دورة طلب</td><td>صاحب الطلب أو المدير</td><td><span class="endpoint">GET /api/purchases/{id}/lifecycle</span></td><td>شريط حالة وتاريخ انتقالات وقائمة كميات.</td></tr>
+            <tr><td>قرار وتسعير التوريد</td><td>مدير</td><td><span class="endpoint">/price, /approve, /reject</span></td><td>رفع ملف، مراجعة تكلفة، موافقة أو رفض بسبب.</td></tr>
+            <tr><td>استلام الطلب</td><td>المالك أو المدير</td><td><span class="endpoint">POST /api/purchases/{id}/receive</span></td><td>إدخال دفعات وصلاحيات وكميات، مع إظهار النقص.</td></tr>
+            <tr><td>إدارة الموظفين</td><td>مدير</td><td><span class="endpoint">RegisterPharmasict / Update / Delete</span></td><td>نماذج تحقق وتأكيد قبل الحذف.</td></tr>
+            <tr><td>سجل المخزون</td><td>مدير</td><td><span class="endpoint">GET /api/batches/{id}/movements</span></td><td>خط زمني وإشارة واضحة إذا كان <code dir="ltr">consistent=false</code>.</td></tr>
+            <tr><td>التقارير</td><td>مدير</td><td><span class="endpoint">GET /api/reports/*</span></td><td>بطاقات مالية مع حالة اكتمال التكلفة.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>11.3 إدارة التوكن والدور</h3>
+        <ul class="checklist">
+          <li>احفظ التوكن في طبقة مصادقة واحدة ولا تمرره يدوياً بين المكونات.</li>
+          <li>استخدم <code dir="ltr">is_admin</code> لتحديد القوائم والأزرار فقط؛ لا تعتبر إخفاء الزر حماية.</li>
+          <li>عند <code dir="ltr">401</code> امسح الجلسة المحلية واطلب تسجيل الدخول.</li>
+          <li>عند <code dir="ltr">403</code> اعرض رسالة عدم وجود صلاحية، ولا تعيد المستخدم إلى الدخول تلقائياً.</li>
+          <li>لا تسجل التوكن أو كلمة المرور في <bdi dir="ltr">console</bdi> أو أدوات التحليل.</li>
+        </ul>
+
+        <h3>11.4 سياسة إعادة المحاولة</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>العملية</th><th>هل تحتاج UUID؟</th><th>قاعدة الفرونت</th></tr></thead>
+          <tbody>
+            <tr><td>بيع</td><td>اختياري في التحقق، لكنه مطلوب عملياً</td><td>ولّد معرّفاً عند بدء الدفع، وأعد نفسه عند انقطاع الاستجابة.</td></tr>
+            <tr><td>إرجاع</td><td>إلزامي</td><td>معرّف جديد لكل إرجاع، ونفسه فقط عند إعادة نفس العملية.</td></tr>
+            <tr><td>تصحيح جرد أو تلف</td><td>إلزامي</td><td>ثبّت المعرّف إلى أن تصل نتيجة نهائية.</td></tr>
+            <tr><td>استلام</td><td>لا يوجد UUID حالياً</td><td>عطل الزر بعد النقر. إعادة الطلب ستُرفض بعد نجاح الاستلام بسبب الإيصال الفريد.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>11.5 المال والتواريخ</h3>
+        <ul>
+          <li>احتفظ بالمال كسلسلة عشرية في النماذج وطلبات الشبكة، واستعمل مكتبة <bdi dir="ltr">decimal</bdi> أو السنت للعمليات المحلية.</li>
+          <li>لا تعيد حساب إجمالي فاتورة موثوق بدلاً من الخادم؛ استعمل القيمة المعادة.</li>
+          <li>تواريخ الدفعات بصيغة <code dir="ltr">YYYY-MM-DD</code>. تاريخ الاستلام يجب أن يكون بعد اليوم.</li>
+          <li>اعرض الزمن وفق منطقة المستخدم، لكن لا تغير قيمة التاريخ المجرد الخاصة بالصلاحية.</li>
+        </ul>
+
+        <h3>11.6 حالات الواجهة الإلزامية</h3>
+        <ul class="checklist">
+          <li>حالة تحميل، وحالة فارغة، وحالة خطأ، وحالة نجاح لكل شاشة بيانات.</li>
+          <li>تعطيل أزرار العمليات المالية أثناء الطلب لمنع النقر المزدوج.</li>
+          <li>إظهار أخطاء <code dir="ltr">422</code> بجانب الحقول اعتماداً على كائن <code dir="ltr">errors</code> عندما يكون موجوداً.</li>
+          <li>نافذة تأكيد للحذف والتلف وتصحيح الجرد والرفض والإلغاء.</li>
+          <li>بعد أي عملية مخزون، إعادة جلب المورد من الخادم بدلاً من تعديل رقم الواجهة بشكل متفائل.</li>
+        </ul>
+      </section>
+
+      <section id="endpoints">
+        <h2><span class="section-no">12</span>مرجع المسارات الحالي</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الطريقة والمسار</th><th>الغرض</th><th>الصلاحية</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/Login</span></td><td>تسجيل الدخول</td><td>عام</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/medicines</span></td><td>قائمة الأدوية</td><td>عام</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/medicines/{id}</span></td><td>تفاصيل دواء</td><td>عام</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/Search/{name}</span></td><td>بحث يبدأ بالاسم</td><td>عام</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/GetByCategoryName/{name}</span></td><td>أدوية فئة</td><td>عام</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/GetAllCategories</span></td><td>الفئات</td><td>عام</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/medicines</span></td><td>إضافة دواء يبدأ بمخزون صفر</td><td>مدير</td></tr>
+            <tr><td><span class="method put">PUT</span><span class="endpoint">/api/medicines/{id}</span></td><td>تعديل بيانات كتالوج وسعر</td><td>مدير</td></tr>
+            <tr><td><span class="method delete">DELETE</span><span class="endpoint">/api/medicines/{id}</span></td><td>حذف دواء</td><td>مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/PharmacistProfile</span></td><td>ملف المستخدم الحالي</td><td>صيدلي أو مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/GetAllContacts</span></td><td>جهات اتصال الصيادلة والموردين</td><td>صيدلي أو مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/getAllPharmacists</span></td><td>جميع الصيادلة</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/SellMedicine</span></td><td>بيع</td><td>صيدلي أو مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/sales/{id}</span></td><td>تفاصيل فاتورة</td><td>المالك أو المدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/GetPharmacistSales</span></td><td>قائمة الفواتير</td><td>الصيدلي لفواتيره، والمدير للجميع</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/ReturnMedicine</span></td><td>إرجاع</td><td>المالك أو المدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/sales/{id}/returns</span></td><td>إرجاعات فاتورة</td><td>المالك أو المدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/SalesRep</span></td><td>قائمة مندوبي التوريد</td><td>صيدلي أو مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/SupplyRequest</span></td><td>طلب توريد</td><td>صيدلي أو مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/GetPharmacistPurchase</span></td><td>قائمة طلبات التوريد</td><td>الصيدلي لطلباته، والمدير للجميع</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/purchases/{id}/lifecycle</span></td><td>الحالة والتاريخ</td><td>المالك أو المدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/purchases/{id}/price</span></td><td>رفع ملف السعر</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/ImportPricedSuppOrder</span></td><td>مسار قديم لرفع ملف السعر</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/purchases/{id}/approve</span></td><td>موافقة</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/purchases/{id}/reject</span></td><td>رفض</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/purchases/{id}/receive</span></td><td>استلام دفعات</td><td>المالك أو المدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/purchases/{id}/cancel</span></td><td>إلغاء</td><td>حسب الحالة والملكية</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/batches/{id}/movements</span></td><td>سجل دفعة</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/batches/{id}/adjustments</span></td><td>تصحيح جرد</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/batches/{id}/damage</span></td><td>تلف</td><td>مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/reports/net-sales</span></td><td>التقرير العام</td><td>مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/reports/daily/{date?}</span></td><td>تقرير يومي</td><td>مدير</td></tr>
+            <tr><td><span class="method get">GET</span><span class="endpoint">/api/reports/monthly/{year}/{month}</span></td><td>تقرير شهري</td><td>مدير</td></tr>
+            <tr><td><span class="method post">POST</span><span class="endpoint">/api/RegisterPharmasict</span></td><td>إنشاء صيدلي</td><td>مدير</td></tr>
+            <tr><td><span class="method put">PUT</span><span class="endpoint">/api/UpdatePharmacist/{id}</span></td><td>تعديل صيدلي</td><td>مدير</td></tr>
+            <tr><td><span class="method delete">DELETE</span><span class="endpoint">/api/DeletePharmacist/{id}</span></td><td>حذف صيدلي</td><td>مدير</td></tr>
+          </tbody>
+        </table></div>
+        <h3>مسارات لوحة الويب</h3>
+        <p>المسارات <code dir="ltr">/dashboard/login</code> و<code dir="ltr">/dashboard</code> و<code dir="ltr">/dashboard/top-manufacturers</code> تستخدم جلسة ويب، وليست جزءاً من مصادقة توكن الفرونت. لوحة الإدارة متاحة للمدير فقط.</p>
+      </section>
+
+      <section id="frontend-gaps">
+        <h2><span class="section-no">13</span>نقاط يجب حسمها قبل واجهة إنتاج كاملة</h2>
+        <p>هذه ليست أخطاء في الآليات المنفذة، لكنها فجوات في عقد الـ <bdi dir="ltr">API</bdi> ستجعل الواجهة تعتمد حلولاً مؤقتة إن لم تُعالج.</p>
+        <div class="grid">
+          <div class="card"><h3>قائمة الدفعات</h3><p>لا يوجد حالياً مسار عام أو إداري يعرض دفعات دواء أو كل الدفعات. شاشة إدارة المخزون تحتاج <code dir="ltr">GET /api/medicines/{id}/batches</code> أو <code dir="ltr">GET /api/batches</code>.</p></div>
+          <div class="card"><h3>نتيجة إنشاء طلب التوريد</h3><p>الإنشاء يعيد رسالة فقط ولا يعيد <code dir="ltr">purchase_id</code>. يجب أن يعيده مباشرة كي ينتقل الفرونت إلى تفاصيل الطلب من دون البحث عن أحدث سجل.</p></div>
+          <div class="card"><h3>تنزيل ملف طلب التوريد</h3><p>الملف يُنشأ في تخزين خاص ويُرسل بالبريد، لكن لا يوجد endpoint تنزيل. في بيئة العرض البريد مضبوط على السجل فقط، لذلك يلزم مسار تنزيل آمن أو خدمة بريد حقيقية.</p></div>
+          <div class="card"><h3>تسجيل الخروج</h3><p>لا يوجد endpoint لإبطال التوكن الحالي. مسح التوكن من الفرونت يخرج المستخدم محلياً، لكن يفضّل إضافة مسار يحذف التوكن من الخادم.</p></div>
+          <div class="card"><h3>الشركات</h3><p>إضافة الدواء تحتاج اسم شركة موجوداً، ولا يوجد endpoint لعرض الشركات. يحتاج الفرونت قائمة ثابتة مؤقتاً أو مسار قراءة للشركات.</p></div>
+          <div class="card"><h3>توحيد الأسماء والردود</h3><p>بعض المسارات والحقول تستخدم أحرفاً كبيرة أو أسماء قديمة مثل <code dir="ltr">RegisterPharmasict</code> و<code dir="ltr">production_Date</code>. يفضّل إصدار <bdi dir="ltr">API v1</bdi> بأسماء موحدة قبل توسع الفرونت.</p></div>
+          <div class="card"><h3>قائمة التوريد</h3><p>الرد المختصر الحالي لا يعرض الحالة أو معرّف البند دائماً. الأفضل أن يعيد ملخص الحالة والمورد ومعرّفات البنود أو توفير endpoint قائمة مخصص.</p></div>
+          <div class="card"><h3>صفحات القوائم</h3><p>قوائم الأدوية والفواتير والطلبات غير مقسمة إلى صفحات. ستحتاج <bdi dir="ltr">pagination</bdi> وبحثاً من الخادم عندما تكبر البيانات.</p></div>
+        </div>
+        <div class="callout danger"><strong>قرار مطلوب قبل بدء الفرونت الكامل</strong>يمكن البدء الآن بشاشات الدخول والكتالوج والبيع والفواتير والإرجاع والتقارير. أما شاشة إدارة الدفعات ودورة ملف التوريد الكاملة فتحتاج المسارات المذكورة أعلاه كي تكون نظيفة وقابلة للاستخدام.</div>
+      </section>
+
+      <section id="handoff">
+        <h2><span class="section-no">14</span>حزمة التسليم للفرونت</h2>
+        <p>يسلَّم مطور الواجهة الملفات والمعلومات التالية، فلا يحتاج قراءة كود Laravel لبدء التكامل:</p>
+        <ul class="checklist">
+          <li>هذه الوثيقة بوصفها مرجع سلوك النظام.</li>
+          <li>ملف <code dir="ltr">postman/Pharmassist.postman_collection.json</code> وفيه الطلبات والأمثلة والاختبارات.</li>
+          <li>بيئة <bdi dir="ltr">Postman</bdi> خاصة به تحتوي <code dir="ltr">baseUrl</code> وحساب تجربة محدود.</li>
+          <li>عنوان الإنتاج: <code dir="ltr">https://pharmassist-test.up.railway.app</code>.</li>
+          <li>اتفاق واضح على حقول الأموال كسلاسل عشرية، والتواريخ بصيغة <code dir="ltr">YYYY-MM-DD</code>.</li>
+          <li>مصفوفة الصلاحيات وقائمة الحالات النهائية لطلبات التوريد.</li>
+          <li>قائمة الفجوات المتفق على معالجتها قبل الشاشات المتأثرة.</li>
+        </ul>
+        <h3>ترتيب بناء الفرونت المقترح</h3>
+        <ol class="steps">
+          <li>عميل API، تخزين جلسة، تسجيل دخول، حراس المسارات ومعالجة الأخطاء.</li>
+          <li>الكتالوج والبحث والفئات والملف الشخصي.</li>
+          <li>نقطة البيع، تفاصيل الفاتورة، ثم الإرجاع المرتبط بالدفعة.</li>
+          <li>قوائم الفواتير والجهات والموظفين حسب الصلاحية.</li>
+          <li>طلبات التوريد وعرض دورة الحالة، بعد تحسين رد الإنشاء وتنزيل الملف.</li>
+          <li>إدارة الدفعات والحركات بعد إضافة endpoint قائمة الدفعات.</li>
+          <li>التقارير ولوحة المدير، ثم تحسينات الوصول والأجهزة الصغيرة.</li>
+        </ol>
+      </section>
+
+      <section id="deployment">
+        <h2><span class="section-no">15</span>التشغيل والنشر الحالي</h2>
+        <ul>
+          <li>الخدمة منشورة على <bdi dir="ltr">Railway</bdi> ومتصلة بقاعدة <bdi dir="ltr">MySQL</bdi>.</li>
+          <li>مسار الصحة <code dir="ltr">/up</code> يعيد <bdi dir="ltr">Application up</bdi>.</li>
+          <li>الأمر السابق للنشر يشغل <code dir="ltr">php artisan migrate --force</code>.</li>
+          <li>ملحقا <code dir="ltr">gd</code> و<code dir="ltr">zip</code> مفعّلان لدعم مكتبة ملفات الجداول.</li>
+          <li>بيانات الكتالوج زُرعت بواسطة <code dir="ltr">DemoCatalogSeeder</code>، والمدير الأول أُنشئ بطريقة تفاعلية منفصلة.</li>
+          <li>حسابا التجربة ذوا كلمات المرور المنشورة لا يُنشآن عندما تكون البيئة <code dir="ltr">production</code>.</li>
+        </ul>
+      </section>
+
+      <section id="testing">
+        <h2><span class="section-no">16</span>الاختبارات ومعايير الثقة</h2>
+        <div class="grid three">
+          <div class="card"><h3>63</h3><p>اختباراً ناجحاً</p></div>
+          <div class="card"><h3>1127</h3><p>تحققاً ناجحاً</p></div>
+          <div class="card"><h3>0</h3><p>اختبارات فاشلة وقت التوثيق</p></div>
+        </div>
+        <p>تشمل الاختبارات:</p>
+        <ul class="checklist">
+          <li>رفض بيع كمية أكبر من الدفعات الصالحة وعدم ترك كتابة جزئية.</li>
+          <li>جمع الدواء المكرر في الفاتورة قبل فحص المخزون.</li>
+          <li>اختيار <bdi dir="ltr">FEFO</bdi> وتوزيع البيع وحفظ السعر والتكلفة.</li>
+          <li>منع بيع الدفعات المنتهية والمحجورة.</li>
+          <li>منع الإرجاع الزائد وإعادة الطلب المتكرر بأمان.</li>
+          <li>إعادة المرتجع إلى الدفعة الأصلية فقط، وعدم تخزين التالف والمنتهي.</li>
+          <li>رفض ملف سعر أجنبي أو ناقص أو زائد أو مكرر بلا آثار جزئية.</li>
+          <li>منع الاستلام المكرر، وقبول النقص، والتراجع الكامل عند فشل سطر لاحق.</li>
+          <li>رفض الزائر لكل عملية محمية ورفض الصيدلي لعمليات الإدارة.</li>
+          <li>تحديث كلمة المرور، وسلامة الأموال والسجل والتقارير.</li>
+        </ul>
+      </section>
+
+      <section id="glossary">
+        <h2><span class="section-no">17</span>قاموس مختصر</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المصطلح</th><th>المعنى في المشروع</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr">FEFO</bdi></td><td>بيع الدفعة الأقرب انتهاء أولاً.</td></tr>
+            <tr><td><bdi dir="ltr">Transaction</bdi></td><td>مجموعة تغييرات تنجح كلها أو تُلغى كلها.</td></tr>
+            <tr><td><bdi dir="ltr">Row lock</bdi></td><td>قفل مؤقت لسجل أثناء العملية لمنع التعارض المتزامن.</td></tr>
+            <tr><td><bdi dir="ltr">Idempotency</bdi></td><td>إعادة نفس الطلب لا تكرر أثره.</td></tr>
+            <tr><td><bdi dir="ltr">Allocation</bdi></td><td>الجزء من بند الفاتورة الذي خرج من دفعة محددة.</td></tr>
+            <tr><td><bdi dir="ltr">Ledger</bdi></td><td>سجل حركات متسلسل يفسر الرصيد الحالي.</td></tr>
+            <tr><td><bdi dir="ltr">Sanctum token</bdi></td><td>رمز المصادقة الذي يرسله الفرونت مع الطلبات المحمية.</td></tr>
+          </tbody>
+        </table></div>
+        <p><a href="#top">العودة إلى بداية المستند</a></p>
+      </section>
+
+      <footer class="footer">دليل <bdi dir="ltr">Pharmassist</bdi> — مبني من الكود والاختبارات الحالية، وليس من افتراضات خارجية.</footer>
+    </main>
+
+    <nav class="toc" aria-label="فهرس المستند">
+      <h2>الفهرس</h2>
+      <a href="#purpose">الغرض من المستند</a>
+      <a href="#architecture">1. الصورة العامة</a>
+      <a href="#changes">2. التغييرات المنفذة</a>
+      <a href="#data-model">3. خريطة البيانات</a>
+      <a href="#auth">4. المصادقة والحسابات</a>
+      <a href="#sale">5. آلية البيع</a>
+      <a href="#return">6. آلية الإرجاع</a>
+      <a href="#supply">7. دورة التوريد</a>
+      <a href="#ledger">8. سجل المخزون</a>
+      <a href="#reports">9. التقارير والأموال</a>
+      <a href="#catalog">10. الكتالوج</a>
+      <a href="#frontend">11. دليل الفرونت</a>
+      <a href="#endpoints">12. مرجع المسارات</a>
+      <a href="#frontend-gaps">13. الفجوات الحالية</a>
+      <a href="#handoff">14. حزمة التسليم</a>
+      <a href="#deployment">15. النشر</a>
+      <a href="#testing">16. الاختبارات</a>
+      <a href="#glossary">17. القاموس</a>
+    </nav>
+  </div>
+</body>
+</html>

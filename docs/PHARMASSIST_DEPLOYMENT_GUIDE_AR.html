@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>دليل النشر العملي — من الجهاز المحلي إلى Production</title>
+  <style>
+    :root {
+      --ink: #17233b;
+      --muted: #5f6b7d;
+      --paper: #ffffff;
+      --canvas: #eef3f6;
+      --brand: #0f766e;
+      --brand-dark: #0b4f4a;
+      --brand-soft: #e8f6f3;
+      --blue: #1e4b8f;
+      --blue-soft: #edf4ff;
+      --amber: #a16207;
+      --amber-soft: #fff8df;
+      --red: #b42318;
+      --red-soft: #fff0ee;
+      --line: #d9e2e8;
+      --code: #102033;
+      --shadow: 0 14px 40px rgba(23, 35, 59, .10);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      direction: rtl;
+      scroll-behavior: smooth;
+      background: var(--canvas);
+    }
+    body {
+      margin: 0;
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: "Droid Arabic Kufi", "Arial", "Tahoma", sans-serif;
+      font-size: 15px;
+      line-height: 2;
+    }
+    h1, h2, h3, h4, p, li, dt, dd, blockquote, th, td, summary, figcaption {
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+    }
+    h1, h2, h3, h4 { line-height: 1.5; margin-top: 0; }
+    h1 { font-size: 34px; letter-spacing: -.4px; }
+    h2 { font-size: 25px; color: var(--brand-dark); }
+    h3 { font-size: 19px; color: var(--blue); }
+    h4 { font-size: 16px; }
+    p { margin: .45rem 0 1rem; }
+    a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    bdi[dir="ltr"], span[dir="ltr"], code[dir="ltr"], .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    code {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .92em;
+      background: #edf1f5;
+      border: 1px solid #dae1e7;
+      border-radius: 6px;
+      padding: 0 .36rem;
+      color: #183153;
+    }
+    pre {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: plaintext;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--code);
+      color: #edf7ff;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      line-height: 1.65;
+      font: 13px/1.7 Consolas, "Courier New", monospace;
+      margin: .75rem 0 1.2rem;
+      border: 1px solid #263b51;
+    }
+    pre code { all: unset; direction: ltr; unicode-bidi: plaintext; }
+    ul, ol { padding-right: 1.4rem; padding-left: 0; margin: .4rem 0 1.1rem; }
+    li { margin: .32rem 0; }
+    .shell { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; padding: 22px; }
+    .document { min-width: 0; }
+    .toc {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+      background: #102d3a;
+      color: #eefbfa;
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+    .toc h2 { color: white; font-size: 18px; margin-bottom: 10px; }
+    .toc a { display: block; color: #d9f3ef; text-decoration: none; padding: 5px 8px; border-radius: 8px; font-size: 13px; line-height: 1.65; }
+    .toc a:hover { background: rgba(255,255,255,.09); }
+    .toc .sub { padding-right: 20px; color: #aacdc9; }
+    .cover, section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      padding: 34px 40px;
+    }
+    .cover {
+      min-height: 540px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(145deg, #0d3b45 0%, #0f766e 58%, #54a89f 100%);
+      color: white;
+      border: none;
+    }
+    .cover::before, .cover::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .cover::before { width: 420px; height: 420px; left: -120px; top: -170px; }
+    .cover::after { width: 270px; height: 270px; right: -90px; bottom: -100px; }
+    .cover > * { position: relative; z-index: 1; }
+    .cover h1 { max-width: 850px; margin-bottom: 20px; }
+    .cover .lead { max-width: 860px; color: #e8fffc; font-size: 18px; }
+    .eyebrow { font-size: 13px; font-weight: bold; letter-spacing: .4px; color: #c8fff8; margin-bottom: 12px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+    .meta span { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.24); padding: 7px 12px; border-radius: 999px; }
+    .section-no { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; border-radius: 11px; color: white; background: var(--brand); margin-left: 8px; font-weight: bold; }
+    .intro { font-size: 16px; color: #39485d; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 20px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { border: 1px solid var(--line); border-radius: 14px; padding: 17px 18px; background: #fbfdfe; break-inside: avoid; }
+    .card h3, .card h4 { margin-bottom: 5px; }
+    .card p:last-child { margin-bottom: 0; }
+    .callout { border-radius: 12px; padding: 14px 17px; margin: 15px 0; border-right: 5px solid var(--blue); background: var(--blue-soft); break-inside: avoid; }
+    .callout.good { border-right-color: var(--brand); background: var(--brand-soft); }
+    .callout.warn { border-right-color: var(--amber); background: var(--amber-soft); }
+    .callout.danger { border-right-color: var(--red); background: var(--red-soft); }
+    .callout strong { display: block; margin-bottom: 2px; }
+    .flow { display: flex; direction: rtl; align-items: stretch; gap: 8px; overflow-x: auto; padding: 5px 0 13px; }
+    .flow-step { min-width: 145px; flex: 1; border: 1px solid #bdd8d4; background: #f4fbfa; border-radius: 12px; padding: 13px; text-align: center; position: relative; }
+    .flow-step strong, .flow-step small { display: block; text-align: center; }
+    .flow-step small { color: var(--muted); line-height: 1.6; }
+    .arrow { display: flex; align-items: center; color: var(--brand); font-size: 23px; font-weight: bold; }
+    .steps { counter-reset: guide; list-style: none; padding: 0; }
+    .steps > li { counter-increment: guide; position: relative; padding: 0 54px 18px 0; min-height: 48px; border-right: 2px solid #d7e6e4; margin-right: 18px; }
+    .steps > li::before { content: counter(guide); position: absolute; right: -19px; top: 0; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--brand); color: white; font-weight: bold; }
+    .steps > li:last-child { border-right-color: transparent; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 13px; }
+    table { width: 100%; border-collapse: collapse; direction: rtl; text-align: right; unicode-bidi: plaintext; background: white; min-width: 680px; }
+    thead { background: #edf6f5; }
+    th, td { direction: rtl; text-align: right; unicode-bidi: plaintext; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { color: #173f46; font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: #fbfcfd; }
+    .status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .status.yes { color: #075e55; background: #dff7f0; }
+    .status.no { color: #9a1c14; background: #ffe6e2; }
+    .status.conditional { color: #8a5700; background: #fff0bf; }
+    .endpoint { direction: ltr; unicode-bidi: isolate; display: inline-block; font: 12px/1.5 Consolas, monospace; color: #153c67; overflow-wrap: anywhere; }
+    .method { direction: ltr; display: inline-block; min-width: 50px; text-align: center; font: bold 11px Consolas, monospace; border-radius: 5px; padding: 3px 6px; color: white; margin-left: 5px; }
+    .get { background: #2563a8; } .post { background: #087f5b; } .put { background: #a16207; } .delete { background: #b42318; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { position: relative; padding-right: 31px; }
+    .checklist li::before { content: "✓"; position: absolute; right: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: bold; }
+    .tag { display: inline-block; border: 1px solid #bfd2dc; background: #f4f8fa; border-radius: 7px; padding: 1px 7px; margin: 2px; color: #31495a; font-size: 12px; }
+    .footer { text-align: center; color: var(--muted); padding: 8px 20px 28px; }
+    .print-btn { position: fixed; left: 22px; bottom: 22px; border: 0; background: var(--ink); color: white; border-radius: 999px; padding: 11px 18px; box-shadow: var(--shadow); cursor: pointer; font-family: inherit; z-index: 5; }
+    .print-btn:hover { background: var(--brand); }
+
+    @media (max-width: 1050px) {
+      .shell { grid-template-columns: 1fr; }
+      .toc { position: relative; top: auto; max-height: none; order: -1; }
+      .grid.three { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      body { font-size: 14px; }
+      .shell { padding: 8px; }
+      .cover, section { padding: 24px 20px; border-radius: 12px; }
+      h1 { font-size: 27px; }
+      h2 { font-size: 21px; }
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .arrow { justify-content: center; transform: rotate(90deg); }
+      .print-btn { display: none; }
+    }
+    @page { size: A4; margin: 16mm 15mm 18mm; }
+    @media print {
+      html, body { background: white; font-size: 10.5pt; }
+      .shell { display: block; max-width: none; padding: 0; }
+      .toc, .print-btn { display: none !important; }
+      .cover, section { box-shadow: none; border-radius: 0; border: 0; margin: 0; padding: 0; }
+      .cover { min-height: 255mm; padding: 25mm 15mm; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      section { page-break-before: always; }
+      .card, .callout, .flow-step, pre, table, tr { break-inside: avoid; page-break-inside: avoid; }
+      .table-wrap { overflow: visible; border-radius: 0; }
+      table { min-width: 0; table-layout: fixed; font-size: 8.8pt; }
+      th, td { overflow-wrap: anywhere; padding: 6px; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+  <style>
+    :root { --brand:#3154a5; --brand-dark:#203d7d; --brand-soft:#edf2ff; --blue:#0f766e; --blue-soft:#e9f8f5; }
+    .cover { background:linear-gradient(145deg,#172b57 0%,#3154a5 58%,#6283cf 100%); }
+    .stage { border:1px solid #cad6f2; background:#f8faff; border-radius:14px; padding:16px; break-inside:avoid; }
+    .stage strong { display:block; color:var(--brand-dark); margin-bottom:5px; }
+    .terminal { background:#081829; color:#eaf4ff; }
+    .symptom { font-weight:bold; color:#8c2f25; }
+    .source-list a { overflow-wrap:anywhere; }
+    details { border:1px solid var(--line); border-radius:12px; margin:10px 0; background:#fbfdff; break-inside:avoid; }
+    summary { cursor:pointer; padding:12px 16px; font-weight:bold; color:var(--brand-dark); }
+    details > div { padding:0 16px 15px; }
+    .decision { border-right:4px solid var(--brand); padding:10px 16px; margin:10px 0; background:#f7f9ff; }
+  </style>
+</head>
+<body dir="rtl">
+  <button class="print-btn" type="button" onclick="window.print()">طباعة المستند</button>
+  <div class="shell">
+    <main class="document">
+      <header class="cover" id="top">
+        <div class="eyebrow">دليل تعليمي وتشغيلي قابل للتعميم</div>
+        <h1>النشر من الجهاز المحلي إلى <bdi dir="ltr">Production</bdi></h1>
+        <p class="lead">فهم دورة النشر كاملة، والأدوات التي تشارك فيها، وطريقة تشخيص الأخطاء بدل حفظ خطوات خاصة بمشروع واحد.</p>
+        <div class="meta">
+          <span>المثال العملي: <bdi dir="ltr">Pharmassist</bdi></span>
+          <span>المنصة: <bdi dir="ltr">Railway</bdi></span>
+          <span>الخلفية: <bdi dir="ltr">Laravel 11 / PHP 8.2</bdi></span>
+          <span>قاعدة البيانات: <bdi dir="ltr">MySQL</bdi></span>
+        </div>
+      </header>
+
+      <section id="how-to-use">
+        <h2><span class="section-no">0</span>كيف تستخدم هذا الدليل؟</h2>
+        <p class="intro">اقرأ الأقسام الثلاثة الأولى مرة واحدة لفهم النموذج الذهني. بعدها اتبع خطوات نشر <bdi dir="ltr">Pharmassist</bdi>، ثم احتفظ بقسم التشخيص كمرجع لأي مشروع جديد.</p>
+        <div class="grid three">
+          <div class="card"><h3>افهم</h3><p>ماذا تعني مرحلة البناء والحاوية والمتغيرات والشبكات والبيانات الدائمة.</p></div>
+          <div class="card"><h3>نفّذ</h3><p>اتبع مساراً آمناً يبدأ بالاختبار وينتهي بتحقق فعلي من المستخدم إلى قاعدة البيانات.</p></div>
+          <div class="card"><h3>شخّص</h3><p>حدد المرحلة الفاشلة أولاً، ثم اقرأ سجل تلك المرحلة وابحث عن أول سبب حقيقي.</p></div>
+        </div>
+        <div class="callout good"><strong>الفكرة الأساسية</strong>النشر ليس «رفع ملفات». هو تحويل الكود إلى نسخة قابلة للتشغيل، حقن إعدادات البيئة، ربط الخدمات، تشغيل تغييرات قاعدة البيانات، بدء الخادم، ثم إثبات أن النظام يعمل من الخارج.</div>
+      </section>
+
+      <section id="mental-model">
+        <h2><span class="section-no">1</span>النموذج الذهني للنشر</h2>
+        <h3>من الكود إلى طلب مستخدم حقيقي</h3>
+        <div class="flow">
+          <div class="flow-step"><strong><bdi dir="ltr">Git Commit</bdi></strong><small>نسخة محددة من الكود</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Build</bdi></strong><small>تثبيت وبناء</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Image</bdi></strong><small>حزمة تشغيل ثابتة</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Pre-deploy</bdi></strong><small>migrations وتجهيز</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Runtime</bdi></strong><small>الخادم يعمل</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Healthcheck</bdi></strong><small>إثبات الجاهزية</small></div><div class="arrow">←</div>
+          <div class="flow-step"><strong><bdi dir="ltr">Traffic</bdi></strong><small>طلبات المستخدمين</small></div>
+        </div>
+        <div class="grid">
+          <div class="stage"><strong>1. المصدر Source</strong>مستودع Git وفرع وCommit. يجب أن تعرف بالضبط أي نسخة تُنشر.</div>
+          <div class="stage"><strong>2. البناء Build</strong>بيئة مؤقتة تثبت Composer وnpm، تتحقق من متطلبات المنصة، وتنتج حاوية قابلة للتشغيل.</div>
+          <div class="stage"><strong>3. الإصدار Release</strong>خطوات تحتاج أسراراً أو اتصالاً داخلياً، مثل migrations. هذه ليست جزءاً من بناء الصورة.</div>
+          <div class="stage"><strong>4. التشغيل Runtime</strong>عملية طويلة العمر تستمع على منفذ، تقرأ المتغيرات، وتتصل بقاعدة البيانات.</div>
+          <div class="stage"><strong>5. الشبكة Networking</strong>نطاق عام للمستخدمين وشبكة خاصة بين التطبيق وقاعدة البيانات.</div>
+          <div class="stage"><strong>6. البيانات Persistence</strong>الحاوية قابلة للاستبدال، لذلك البيانات المهمة تحفظ في قاعدة أو Volume أو Object Storage.</div>
+        </div>
+        <h3>الفرق بين بيئة جهازك والإنتاج</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الموضوع</th><th>محلي Local</th><th>إنتاج Production</th></tr></thead>
+          <tbody>
+            <tr><td>العنوان</td><td><code dir="ltr">127.0.0.1</code></td><td>نطاق عام وHTTPS</td></tr>
+            <tr><td>الأسرار</td><td>ملف <code dir="ltr">.env</code> محلي</td><td>متغيرات سرية في المنصة</td></tr>
+            <tr><td>قاعدة البيانات</td><td>خدمة على جهازك</td><td>خدمة مستقلة وقرص دائم</td></tr>
+            <tr><td>التصحيح</td><td><code dir="ltr">APP_DEBUG=true</code></td><td><code dir="ltr">APP_DEBUG=false</code> وسجلات مركزية</td></tr>
+            <tr><td>الملفات</td><td>تبقى غالباً على القرص</td><td>قرص الحاوية مؤقت ما لم تضف تخزيناً دائماً</td></tr>
+            <tr><td>التغيير</td><td>تعدل وتشغل مباشرة</td><td>Commit جديد ثم Deployment جديد</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="tools">
+        <h2><span class="section-no">2</span>الأدوات ودور كل أداة</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الأداة</th><th>ماذا تفعل؟</th><th>ماذا لا تفعل؟</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr">Git</bdi></td><td>يحفظ تاريخ الكود والفروع والـ commits.</td><td>لا يشغّل الموقع ولا يحفظ أسرار الإنتاج.</td></tr>
+            <tr><td><bdi dir="ltr">GitHub</bdi></td><td>يستضيف المستودع ويعطي Railway مصدراً للبناء.</td><td>ليس خادماً لتطبيق Laravel.</td></tr>
+            <tr><td><bdi dir="ltr">Railway Project</bdi></td><td>حاوية تنظيم تجمع الخدمات والبيئات والشبكة الخاصة.</td><td>ليس خدمة تشغيل بحد ذاته.</td></tr>
+            <tr><td><bdi dir="ltr">Railway Service</bdi></td><td>يشغل تطبيقاً أو قاعدة بيانات واحدة.</td><td>لا يعني أن كل خدمات المشروع تشترك في نفس العملية.</td></tr>
+            <tr><td><bdi dir="ltr">Railpack</bdi></td><td>يكتشف لغة المشروع ويبني صورة تشغيل ويجهز خادم PHP.</td><td>لا يعرف قراراتك حول seeders والأسرار ودورة البيانات.</td></tr>
+            <tr><td><bdi dir="ltr">Composer</bdi></td><td>يثبت مكتبات PHP ويتحقق من إصدار PHP والامتدادات.</td><td>لا يثبت امتداد نظام مفقود وحده دائماً.</td></tr>
+            <tr><td><bdi dir="ltr">npm / Vite</bdi></td><td>يثبت ويبني أصول JavaScript وCSS عند وجودها.</td><td>لا يشغل API Laravel.</td></tr>
+            <tr><td><bdi dir="ltr">Artisan</bdi></td><td>أوامر Laravel للمفاتيح والمigrations والـ seeders والكاش.</td><td>ليس أداة إدارة Railway.</td></tr>
+            <tr><td><bdi dir="ltr">MySQL</bdi></td><td>يحفظ البيانات الدائمة بمعاملات وقيود.</td><td>حالة Online لا تعني أن Laravel متصل به بشكل صحيح.</td></tr>
+            <tr><td><bdi dir="ltr">Railway CLI</bdi></td><td>يسجل الدخول ويربط المشروع ويعرض الحالة ويفتح SSH.</td><td><code dir="ltr">railway run</code> لا يعني دائماً أنك داخل حاوية الإنتاج.</td></tr>
+            <tr><td><bdi dir="ltr">SSH</bdi></td><td>يفتح طرفية داخل الحاوية المنشورة بمفتاح تشفير.</td><td>لا يجب مشاركة مفتاحه الخاص.</td></tr>
+            <tr><td><bdi dir="ltr">Postman</bdi></td><td>يختبر API من خارج الخادم مثل الفرونت.</td><td>نجاح طلب واحد لا يثبت كل دورة النظام.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="railway-concepts">
+        <h2><span class="section-no">3</span>مفاهيم Railway التي يجب تمييزها</h2>
+        <div class="grid">
+          <div class="card"><h3>Project</h3><p>يجمع <bdi dir="ltr">Pharmassist</bdi> و<bdi dir="ltr">MySQL</bdi> ويمنحهما شبكة خاصة مشتركة.</p></div>
+          <div class="card"><h3>Environment</h3><p>نسخة معزولة من الخدمات والمتغيرات، مثل <code dir="ltr">production</code> أو <code dir="ltr">staging</code>.</p></div>
+          <div class="card"><h3>Service</h3><p>وحدة تشغيل مستقلة. تطبيق Laravel خدمة، وMySQL خدمة ثانية.</p></div>
+          <div class="card"><h3>Deployment</h3><p>محاولة لبناء نسخة وتشغيلها. لكل محاولة حالة وسجلات ومعرّف.</p></div>
+          <div class="card"><h3>Variable</h3><p>إعداد أو سر يصل إلى البناء والتشغيل. تعديل المتغير لا يؤثر حتى تطبق التغييرات وتنشر.</p></div>
+          <div class="card"><h3>Reference Variable</h3><p>قيمة تشير إلى متغير من خدمة أخرى، مثل <code dir="ltr">${{MySQL.MYSQL_URL}}</code>، فتتحدث تلقائياً.</p></div>
+          <div class="card"><h3>Domain</h3><p>عنوان HTTP/HTTPS عام يوجه الطلبات إلى خدمة الويب.</p></div>
+          <div class="card"><h3>Volume</h3><p>قرص دائم يبقى بعد إعادة تشغيل أو استبدال الحاوية. تستخدمه قواعد البيانات والملفات التي يجب ألا تضيع.</p></div>
+        </div>
+        <div class="callout"><strong>قاعدة الشبكة</strong>يكشف التطبيق للإنترنت عبر نطاق عام، لكن اتصال التطبيق بقاعدة البيانات يستخدم المرجع الداخلي الخاص. لا حاجة لكشف MySQL للعامة كي يعمل Laravel.</div>
+      </section>
+
+      <section id="prepare">
+        <h2><span class="section-no">4</span>التحضير قبل أي نشر</h2>
+        <h3>4.1 ثبّت نقطة البداية</h3>
+        <pre class="terminal"><code>git status
+git branch --show-current
+git log -1 --oneline
+git remote -v</code></pre>
+        <p>هذه الأوامر تجيب عن أربعة أسئلة: هل لديك تغييرات غير محفوظة؟ على أي فرع تعمل؟ ما آخر commit؟ وإلى أي مستودع سترفع؟</p>
+        <div class="callout warn"><strong>درس من المشروع</strong>وجود فرع اسمه <code dir="ltr">codex/...</code> لا يعني أن Railway سينشره. المنصة تنشر الفرع المحدد في إعدادات الخدمة. في الحالة الحالية المصدر هو فرع <code dir="ltr">main</code>.</div>
+        <h3>4.2 اختبر ما يمكن اختباره محلياً</h3>
+        <pre class="terminal"><code>composer validate --no-check-publish
+php artisan test
+npm run build</code></pre>
+        <ul>
+          <li><code dir="ltr">composer validate</code> يفحص صحة تعريف مكتبات PHP.</li>
+          <li><code dir="ltr">php artisan test</code> يفحص سلوك التطبيق.</li>
+          <li><code dir="ltr">npm run build</code> يثبت أن أصول الواجهة قابلة للبناء.</li>
+        </ul>
+        <p>نجاحها لا يضمن الإنتاج، لكنه يزيل أخطاء الكود الواضحة قبل دفعها إلى منصة بعيدة.</p>
+        <h3>4.3 راجع الأسرار والاعتمادات</h3>
+        <ul class="checklist">
+          <li>ملف <code dir="ltr">.env</code> داخل <code dir="ltr">.gitignore</code>.</li>
+          <li>لا توجد كلمات مرور أو توكنات أو مفاتيح في Git.</li>
+          <li>إصدار PHP في <code dir="ltr">composer.json</code> واضح.</li>
+          <li>الامتدادات المطلوبة معلنة أو معروفة.</li>
+          <li>هناك health endpoint سريع لا يعتمد على عملية ثقيلة.</li>
+          <li>migrations للأمام ولا تعتمد على بيانات محلية مخفية.</li>
+        </ul>
+      </section>
+
+      <section id="pharmassist-steps">
+        <h2><span class="section-no">5</span>نشر Pharmassist خطوة بخطوة مع تفسير كل خطوة</h2>
+        <h3>5.1 رفع الكود إلى GitHub</h3>
+        <ol class="steps">
+          <li>تأكدنا أن العمل النهائي موجود على <code dir="ltr">main</code>.</li>
+          <li>حفظنا التغييرات في commit ثم دفعناها إلى <code dir="ltr">origin/main</code>.</li>
+          <li>الهدف ليس «نسخ المجلد»، بل إعطاء Railway مرجعاً ثابتاً يمكن إعادة بنائه.</li>
+        </ol>
+        <h3>5.2 إنشاء المشروع وقاعدة البيانات</h3>
+        <ol class="steps">
+          <li>أنشأنا مشروع Railway. الاسم العشوائي الأول كان اسماً تلقائياً ويمكن تغييره.</li>
+          <li>أضفنا خدمة <bdi dir="ltr">MySQL</bdi> وانتظرنا حتى أصبحت <bdi dir="ltr">Online</bdi>.</li>
+          <li>أرفق Railway قرصاً دائماً بقاعدة البيانات، لذلك بياناتها لا تعتمد على قرص حاوية Laravel.</li>
+          <li>تركنا قاعدة البيانات خاصة داخل المشروع؛ التطبيق يصل إليها عبر الشبكة الداخلية.</li>
+        </ol>
+        <h3>5.3 إضافة خدمة Laravel من GitHub</h3>
+        <ol class="steps">
+          <li>اخترنا المستودع <code dir="ltr">LaithYounes/Pharmassist</code>.</li>
+          <li>حددنا الفرع <code dir="ltr">main</code> كمصدر بيئة <code dir="ltr">production</code>.</li>
+          <li>تركنا <bdi dir="ltr">Root Directory</bdi> على جذر المستودع لأن <code dir="ltr">composer.json</code> و<code dir="ltr">artisan</code> موجودان فيه.</li>
+          <li>تركنا أوامر البناء والبدء المخصصة فارغة. Railpack اكتشف Laravel وضبط جذر الويب على <code dir="ltr">public</code>.</li>
+        </ol>
+        <div class="callout good"><strong>لماذا لا نكتب Start Command بلا حاجة؟</strong>الأمر التلقائي يعرف خادم PHP والمنفذ وجذر Laravel. كتابة أمر يدوي خاطئ قد تجعل التطبيق لا يستمع إلى متغير <code dir="ltr">PORT</code> أو تخسر تحسينات المنصة.</div>
+        <h3>5.4 متغيرات الإنتاج</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المتغير</th><th>القيمة أو النمط</th><th>لماذا؟</th><th>هل هو سر؟</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">APP_NAME</code></td><td><code dir="ltr">Pharmassist</code></td><td>اسم التطبيق.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">APP_ENV</code></td><td><code dir="ltr">production</code></td><td>يفعل سلوك الإنتاج ويمنع حسابات demo المحلية.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">APP_DEBUG</code></td><td><code dir="ltr">false</code></td><td>يمنع كشف stack traces والأسرار للمستخدم.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">APP_KEY</code></td><td><code dir="ltr">base64:...</code></td><td>تشفير Laravel والجلسات والكوكيز.</td><td><span class="status no">نعم</span></td></tr>
+            <tr><td><code dir="ltr">APP_URL</code></td><td><code dir="ltr">https://pharmassist-test.up.railway.app</code></td><td>الرابط الأساسي الذي يولده Laravel.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">APP_TIMEZONE</code></td><td><code dir="ltr">Asia/Damascus</code></td><td>توحيد وقت العمليات.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">DB_CONNECTION</code></td><td><code dir="ltr">mysql</code></td><td>اختيار driver الصحيح.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">DB_URL</code></td><td><code dir="ltr">${{MySQL.MYSQL_URL}}</code></td><td>مرجع لاتصال MySQL الداخلي من دون نسخ كلمة المرور.</td><td>المرجع لا يكشف السر</td></tr>
+            <tr><td><code dir="ltr">RAILPACK_SKIP_MIGRATIONS</code></td><td><code dir="ltr">true</code></td><td>تعطيل تشغيل migrations وseeders تلقائياً عند كل startup.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">RAILPACK_PHP_EXTENSIONS</code></td><td><code dir="ltr">pdo_mysql,gd,zip</code></td><td>دعم MySQL وPhpSpreadsheet والصور والملفات المضغوطة.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">LOG_CHANNEL</code></td><td><code dir="ltr">stderr</code></td><td>إرسال السجلات إلى Railway.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">CACHE_STORE</code></td><td><code dir="ltr">database</code></td><td>كاش مشترك ودائم نسبياً.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">SESSION_DRIVER</code></td><td><code dir="ltr">database</code></td><td>جلسة لوحة الويب لا تعتمد على قرص الحاوية.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">SESSION_SECURE_COOKIE</code></td><td><code dir="ltr">true</code></td><td>إرسال كوكي الجلسة عبر HTTPS فقط.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">TRUSTED_PROXIES</code></td><td><code dir="ltr">*</code></td><td>فهم HTTPS وعناوين البروكسي أمام Laravel.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">QUEUE_CONNECTION</code></td><td><code dir="ltr">sync</code></td><td>تنفيذ المهام مباشرة ما دام لا توجد خدمة worker.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">MAIL_MAILER</code></td><td><code dir="ltr">log</code></td><td>تسجيل البريد بدلاً من إرساله في نسخة العرض.</td><td>لا</td></tr>
+            <tr><td><code dir="ltr">TELESCOPE_ENABLED</code></td><td><code dir="ltr">false</code></td><td>تقليل جمع بيانات التطوير في الإنتاج.</td><td>لا</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout danger"><strong>لا تنسخ APP_KEY من دردشة أو مستودع</strong>ولّد مفتاحاً خاصاً بكل بيئة بواسطة <code dir="ltr">php artisan key:generate --show</code>، ثم ضعه مباشرة في Variables. تغيير المفتاح بعد وجود جلسات أو بيانات مشفرة قد يبطلها.</div>
+        <h3>5.5 Pre-Deploy وHealthcheck</h3>
+        <pre class="terminal"><code>Pre-Deploy Command: php artisan migrate --force
+Healthcheck Path: /up</code></pre>
+        <ul>
+          <li><bdi dir="ltr">Pre-Deploy</bdi> يعمل بعد بناء الصورة وقبل تحويل الحركة إلى النسخة الجديدة. لذلك يملك كود الإصدار واتصال بيئة التشغيل.</li>
+          <li><code dir="ltr">--force</code> يخبر Laravel أن تشغيل migration في production مقصود وغير تفاعلي.</li>
+          <li>إذا فشلت migration يفشل النشر قبل أن تصبح النسخة الجديدة فعالة.</li>
+          <li><code dir="ltr">/up</code> هو مسار الصحة المدمج في Laravel ويعيد <code dir="ltr">2xx</code> عند نجاح boot.</li>
+          <li>Healthcheck يحمي لحظة النشر، لكنه ليس مراقبة دائمة بعد تفعيل النسخة.</li>
+        </ul>
+        <h3>5.6 تطبيق التغييرات ومراقبة النشر</h3>
+        <ol class="steps">
+          <li>ضغطنا <bdi dir="ltr">Deploy</bdi> لتطبيق الخدمة والمتغيرات والإعدادات staged معاً.</li>
+          <li>في <bdi dir="ltr">Build Logs</bdi> تابعنا تثبيت النظام وComposer وnpm.</li>
+          <li>في <bdi dir="ltr">Deploy Logs</bdi> تابعنا migration وبدء الخادم وفحص الصحة.</li>
+          <li>عندما أصبحت الخدمة <bdi dir="ltr">Online</bdi> عرفنا أن العملية تعمل، لكن لم نعتبر الوظائف كاملة قبل اختبار API.</li>
+        </ol>
+        <h3>5.7 النطاق العام</h3>
+        <ol class="steps">
+          <li>من <bdi dir="ltr">Settings → Networking</bdi> أنشأنا نطاق Railway عاماً.</li>
+          <li>اخترنا اسماً واضحاً: <code dir="ltr">pharmassist-test.up.railway.app</code>.</li>
+          <li>حدثنا <code dir="ltr">APP_URL</code> بالقيمة نفسها ثم أعدنا النشر.</li>
+          <li>Railway يدير HTTPS للنطاق المقدم. عند استخدام نطاق خاص نضيف سجلات DNS التي يطلبها.</li>
+        </ol>
+      </section>
+
+      <section id="data-setup">
+        <h2><span class="section-no">6</span>قاعدة البيانات: Migrations وSeeders والمدير الأول</h2>
+        <h3>ثلاث عمليات مختلفة</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>العملية</th><th>مهمتها</th><th>متى تعمل؟</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr">Migration</bdi></td><td>تغيير بنية قاعدة البيانات بطريقة قابلة للتتبع.</td><td>مع كل إصدار يحوي migrations جديدة.</td></tr>
+            <tr><td><bdi dir="ltr">Seeder</bdi></td><td>إدخال بيانات مرجعية أو تجريبية مقصودة.</td><td>مرة أو عند الحاجة، وليس تلقائياً بلا مراجعة.</td></tr>
+            <tr><td>Bootstrap admin</td><td>إنشاء أول هوية إدارية سرية.</td><td>مرة واحدة وبطريقة منفصلة.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Railway CLI وSSH</h3>
+        <pre class="terminal"><code>npm install -g @railway/cli
+railway --version
+railway login
+railway link
+railway status
+railway ssh</code></pre>
+        <ol class="steps">
+          <li><code dir="ltr">login</code> يربط CLI بحسابك.</li>
+          <li><code dir="ltr">link</code> يربط المجلد المحلي بمشروع وبيئة وخدمة محددة.</li>
+          <li><code dir="ltr">status</code> يمنع تنفيذ أمر على مشروع خاطئ؛ راجع Project وEnvironment وService دائماً.</li>
+          <li><code dir="ltr">ssh</code> يفتح طرفية داخل حاوية الخدمة الفعلية. ظهور <code dir="ltr">root@...:/app#</code> يعني أنك لم تعد في PowerShell المحلي.</li>
+        </ol>
+        <div class="callout"><strong>railway run ليس railway ssh</strong><code dir="ltr">railway run COMMAND</code> يشغّل الأمر على جهازك مع متغيرات Railway. أما <code dir="ltr">railway ssh</code> فيشغله داخل صورة الإنتاج نفسها، لذلك هو الأنسب للتحقق من امتدادات PHP وملفات الحاوية وأوامر Artisan الإنتاجية.</div>
+        <h3>الأوامر التي نفذناها داخل الحاوية</h3>
+        <pre class="terminal"><code>php artisan migrate:status
+php artisan db:seed --class=DemoCatalogSeeder --force
+php artisan pharmacists:create-first-admin</code></pre>
+        <ul>
+          <li><code dir="ltr">migrate:status</code> قراءة فقط؛ تحققنا أن كل الجداول <bdi dir="ltr">Ran</bdi>.</li>
+          <li><code dir="ltr">DemoCatalogSeeder</code> أدخل الشركات والأدوية والفئات والدفعات والموردين بلا حسابات معروفة.</li>
+          <li>أمر المدير طلب بيانات وكلمة مرور مخفية وأنشأ مديراً واحداً فقط.</li>
+        </ul>
+        <div class="callout danger"><strong>أوامر ممنوعة على production من دون خطة استعادة</strong><code dir="ltr">migrate:fresh</code> و<code dir="ltr">db:wipe</code> وseeders التي تحذف أو تعيد كتابة بيانات حقيقية. وجود <code dir="ltr">--force</code> لا يجعل الأمر آمناً؛ هو يلغي سؤال التأكيد فقط.</div>
+      </section>
+
+      <section id="verification">
+        <h2><span class="section-no">7</span>سلم التحقق بعد النشر</h2>
+        <p>اختبر من الأبسط إلى الأعمق. كل درجة تثبت طبقة إضافية، فلا تبدأ باختبار معقد إذا فشلت الدرجة السابقة.</p>
+        <ol class="steps">
+          <li><strong>حالة المنصة:</strong> التطبيق وMySQL كلاهما <bdi dir="ltr">Online</bdi>.</li>
+          <li><strong>الصحة:</strong> افتح <code dir="ltr">GET /up</code> وتوقع <code dir="ltr">200 Application up</code>.</li>
+          <li><strong>Laravel + DB قراءة:</strong> افتح <code dir="ltr">GET /api/medicines</code> وتأكد من ظهور البيانات.</li>
+          <li><strong>المصادقة:</strong> نفذ <code dir="ltr">POST /api/Login</code> وتأكد من توكن ودور صحيح.</li>
+          <li><strong>الصلاحيات:</strong> نفذ تقريراً محمياً بالتوكن، ثم تأكد أن الزائر يحصل على <code dir="ltr">401</code>.</li>
+          <li><strong>قصة كاملة:</strong> شغّل مجلد Postman الذي يبيع وحدة ويقرأ تخصيص الدفعة ويرجعها ويتحقق من المخزون والتقرير.</li>
+          <li><strong>الثبات:</strong> أعد نشر نسخة بلا تغييرات بيانات وتأكد أن MySQL احتفظ بالسجلات.</li>
+        </ol>
+        <div class="callout good"><strong>ماذا تعني Application up؟</strong>تعني أن Laravel بدأ ويستطيع رد HTTP بسرعة. لا تعني وحدها أن تسجيل الدخول والمخزون والبريد وكل الجداول تعمل، ولهذا نكمل سلم التحقق.</div>
+      </section>
+
+      <section id="encountered-errors">
+        <h2><span class="section-no">8</span>المشكلات التي ظهرت لنا ولماذا حدثت</h2>
+        <details open><summary>فشل Composer بسبب ext-gd</summary><div><p class="symptom">الرسالة: <code dir="ltr">phpoffice/phpspreadsheet requires ext-gd</code>.</p><p><b>المعنى:</b> ملف <code dir="ltr">composer.lock</code> صالح، لكن صورة PHP لا تحتوي امتداداً مطلوباً من مكتبة الجداول.</p><p><b>الحل:</b> أضفنا <code dir="ltr">gd</code> إلى <code dir="ltr">RAILPACK_PHP_EXTENSIONS</code> ثم أعدنا البناء.</p><p><b>الدرس:</b> لا تستخدم <code dir="ltr">--ignore-platform-req</code> في الإنتاج لإخفاء المشكلة؛ قد ينجح التثبيت ثم يفشل التطبيق عند تشغيل الوظيفة.</p></div></details>
+        <details open><summary>ظهر بعده ext-zip</summary><div><p class="symptom">الرسالة: <code dir="ltr">phpoffice/phpspreadsheet requires ext-zip</code>.</p><p><b>المعنى:</b> بعد إصلاح أول شرط وصل Composer إلى الشرط التالي. هذا طبيعي؛ السجل يكشف المشكلات بالتتابع.</p><p><b>الحل النهائي:</b> <code dir="ltr">RAILPACK_PHP_EXTENSIONS=pdo_mysql,gd,zip</code>.</p></div></details>
+        <details><summary>تحذير Composer عن التشغيل كـ root</summary><div><p>ظهر تحذير أن plugins عُطلت في جلسة غير تفاعلية تعمل بصلاحية root. لم يكن هذا هو سبب الفشل؛ السبب الحقيقي كان تحت <code dir="ltr">Problem 1</code>.</p><p><b>الدرس:</b> لا تصلح أول سطر أحمر بشكل آلي. ابحث عن أمر فشل وسبب صريح ورمز خروج غير صفري.</p></div></details>
+        <details><summary>404 في واجهة Railway أو عند جذر API</summary><div><p>هناك نوعان مختلفان: صفحة 404 من موقع Railway تعني رابط لوحة تحكم غير صحيح أو صفحة غير موجودة. أما 404 من تطبيقك فتعني أن النطاق وصل إلى Laravel لكن المسار غير معرف.</p><p>في Backend API قد يكون الجذر <code dir="ltr">/</code> بسيطاً أو غير مستخدم، بينما <code dir="ltr">/up</code> و<code dir="ltr">/api/...</code> يعملان. افحص عنوان المتصفح والاستجابة قبل الاستنتاج.</p></div></details>
+        <details><summary>Railway SSH طلب مفتاحاً</summary><div><p><b>السبب:</b> SSH يحتاج زوج مفاتيح لإثبات هوية جهازك.</p><pre class="terminal"><code>ssh-keygen -t ed25519 -C "your-email@example.com"
+railway ssh</code></pre><p>الملف <code dir="ltr">id_ed25519</code> خاص ولا يُشارك. الملف <code dir="ltr">id_ed25519.pub</code> عام ويمكن تسجيله لدى Railway.</p></div></details>
+        <details><summary>Host key verification failed</summary><div><p><b>السبب:</b> جهازك لم يكن قد حفظ هوية <code dir="ltr">ssh.railway.com</code>. في أول اتصال طلب OpenSSH تأكيد المضيف.</p><p><b>الحل:</b> أعدنا الأمر وكتبنا <code dir="ltr">yes</code> بعد التأكد أن المضيف هو Railway. حُفظت الهوية في <code dir="ltr">known_hosts</code>.</p></div></details>
+        <details><summary>Incorrect string value عند إنشاء المدير</summary><div><p>وصلت إلى MySQL بايت عربية ناقصة قبل كلمة <code dir="ltr">laith</code> بسبب تحرير حرف عربي داخل جلسة SSH. لم يكن الخطأ من تشفير كلمة المرور.</p><p>كانت العملية داخل transaction، لذلك لم يُنشأ حساب جزئي. أعدنا الأمر بلوحة مفاتيح إنجليزية فنجح.</p><p><b>الدرس:</b> اقرأ اسم العمود والقيمة التي رفضتها قاعدة البيانات، وميز بين مشكلة ترميز البيانات ومشكلة collation عامة.</p></div></details>
+        <details><summary>لماذا لم تُنشأ حسابات demo؟</summary><div><p>شغلنا <code dir="ltr">DemoCatalogSeeder</code> فقط. كما أن seeders الحسابات تعود من دون عمل عندما تكون البيئة production.</p><p><b>الدرس الأمني:</b> لا تنشر حساباً إدارياً بكلمة مرور معروفة في الكود. افصل بيانات العرض العامة عن bootstrap الهوية السرية.</p></div></details>
+      </section>
+
+      <section id="debugging">
+        <h2><span class="section-no">9</span>منهج تشخيص أي مشكلة نشر</h2>
+        <div class="callout"><strong>السؤال الأول دائماً</strong>في أي مرحلة فشل النظام: قبل البناء، أثناء البناء، أثناء pre-deploy، عند بدء العملية، في healthcheck، أم بعد وصول طلب HTTP؟</div>
+        <h3>شجرة القرار</h3>
+        <div class="decision"><b>هل الحالة Build Failed؟</b> افتح Build Logs. ركز على Composer وnpm وإصدار اللغة والامتدادات والملفات المفقودة.</div>
+        <div class="decision"><b>هل Build نجح وDeploy Failed؟</b> افتح Deploy Logs. افحص migrations وAPP_KEY واتصال DB وأمر البدء والمنفذ.</div>
+        <div class="decision"><b>هل الخدمة Online لكن النطاق لا يفتح؟</b> افحص Networking والدومين والـ target port والمسار وHTTPS.</div>
+        <div class="decision"><b>هل /up يعمل وAPI يفشل؟</b> المشكلة داخل التطبيق أو المصادقة أو قاعدة البيانات. افحص Runtime Logs والاستجابة.</div>
+        <div class="decision"><b>هل بعض العمليات فقط تفشل؟</b> افحص رمز HTTP وقواعد validation والrole والبيانات المطلوبة، لا تعيد النشر عشوائياً.</div>
+        <h3>قاموس الأعراض السريع</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>العرض</th><th>المرحلة المرجحة</th><th>أول ما تفحصه</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">composer install failed</code></td><td>Build</td><td>السطر الذي يبدأ بـ <code dir="ltr">Problem</code>، إصدار PHP، ext-*، lock file.</td></tr>
+            <tr><td><code dir="ltr">npm run build failed</code></td><td>Build</td><td>إصدار Node، lock file، import مفقود، TypeScript/Vite.</td></tr>
+            <tr><td><code dir="ltr">No application encryption key</code></td><td>Runtime</td><td><code dir="ltr">APP_KEY</code> وتطبيق تغييرات Variables.</td></tr>
+            <tr><td><code dir="ltr">Access denied for user</code></td><td>DB</td><td>مرجع DB_URL واسم الخدمة وعدم استخدام public URL خطأً.</td></tr>
+            <tr><td><code dir="ltr">Connection refused / timeout</code></td><td>DB/Network</td><td>الخدمة Online، الشبكة نفسها، host/port، وقت التشغيل لا build.</td></tr>
+            <tr><td><code dir="ltr">Table not found</code></td><td>Migration</td><td><code dir="ltr">php artisan migrate:status</code> واتصال البيئة الصحيحة.</td></tr>
+            <tr><td><code dir="ltr">Healthcheck failed / service unavailable</code></td><td>Start/Network</td><td>هل العملية تستمع على <code dir="ltr">PORT</code>؟ هل المسار يعيد 2xx؟</td></tr>
+            <tr><td><code dir="ltr">502</code></td><td>Runtime</td><td>الخادم غير مستمع أو انهار. راجع Deploy Logs.</td></tr>
+            <tr><td><code dir="ltr">500</code></td><td>Application</td><td>Runtime Logs وstack trace الداخلي، مع إبقاء debug false للعامة.</td></tr>
+            <tr><td><code dir="ltr">404</code></td><td>Routing</td><td>النطاق والمسار وحالة route cache وحروف المسار.</td></tr>
+            <tr><td><code dir="ltr">401</code></td><td>Authentication</td><td>وجود Bearer token وصلاحيته.</td></tr>
+            <tr><td><code dir="ltr">403</code></td><td>Authorization</td><td>الدور والملكية والسياسة، لا كلمة المرور.</td></tr>
+            <tr><td><code dir="ltr">422</code></td><td>Validation</td><td>كائن errors وأسماء الحقول والصيغ.</td></tr>
+            <tr><td><code dir="ltr">409</code></td><td>Business conflict</td><td>حالة غير مسموحة أو إعادة عملية أو نقص مخزون.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>أوامر المراقبة</h3>
+        <pre class="terminal"><code>railway status
+railway logs
+railway deployment list
+railway ssh -- php artisan about
+railway ssh -- php artisan migrate:status
+railway ssh -- php -m</code></pre>
+        <p><code dir="ltr">php -m</code> مفيد لتأكيد وجود امتداد داخل صورة الإنتاج. لا تعتمد على امتدادات PHP الموجودة على Windows المحلي.</p>
+      </section>
+
+      <section id="safe-releases">
+        <h2><span class="section-no">10</span>كيف تنشر تعديلاً جديداً بأمان؟</h2>
+        <ol class="steps">
+          <li>غيّر الكود محلياً، ثم شغل الاختبارات والبناء.</li>
+          <li>راجع <code dir="ltr">git diff</code> واحفظ commit واضحاً.</li>
+          <li>ادفع إلى الفرع المرتبط. يبدأ Railway Deployment تلقائياً.</li>
+          <li>راقب Build Logs ثم Deploy Logs وHealthcheck.</li>
+          <li>شغّل smoke test قصيراً بعد تفعيل النسخة.</li>
+          <li>إذا كُسر الإنتاج، أعد النسخة الجيدة أولاً ثم شخّص النسخة الفاشلة.</li>
+        </ol>
+        <h3>Rollback وRedeploy وRestart</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الإجراء</th><th>هل يعيد البناء؟</th><th>متى تستخدمه؟</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr">Rollback</bdi></td><td>لا</td><td>آخر إصدار كسر الإنتاج وإصدار أقدم كان يعمل. يعيد الصورة والمتغيرات المحفوظة لذلك النشر.</td></tr>
+            <tr><td><bdi dir="ltr">Redeploy</bdi></td><td>نعم</td><td>تريد بناء نفس المصدر والإعدادات من جديد.</td></tr>
+            <tr><td><bdi dir="ltr">Restart</bdi></td><td>لا</td><td>الكود صحيح لكن العملية علقت أو انهارت مؤقتاً.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warn"><strong>Rollback لا يعكس قاعدة البيانات تلقائياً</strong>إذا نفذت migration غير متوافقة ثم عدت إلى كود قديم، قد لا يفهم الكود القديم البنية الجديدة. استخدم migrations متوافقة مرحلياً: أضف أولاً، انقل البيانات، حدّث الكود، ثم احذف القديم في إصدار لاحق.</div>
+      </section>
+
+      <section id="security">
+        <h2><span class="section-no">11</span>الأمان واستمرارية البيانات</h2>
+        <ul class="checklist">
+          <li><code dir="ltr">APP_DEBUG=false</code> دائماً في الإنتاج.</li>
+          <li>الأسرار في Variables، وليس Git أو Postman مشتركاً أو لقطات الشاشة.</li>
+          <li>استخدم Reference Variables بدل نسخ كلمات مرور قواعد البيانات.</li>
+          <li>اترك قاعدة البيانات على الشبكة الخاصة ما لم تحتج وصولاً خارجياً مؤقتاً ومحمياً.</li>
+          <li>اجعل seeders الإنتاج محددة وآمنة وقابلة للتكرار، وافصل حساب المدير الأول.</li>
+          <li>فعّل نسخاً احتياطية لقرص قاعدة البيانات واختبر الاستعادة، لا مجرد إنشاء النسخة.</li>
+          <li>لا تحفظ الملفات المهمة على قرص حاوية التطبيق المؤقت. استخدم Volume أو Object Storage.</li>
+          <li>راقب Logs وMetrics وحدود الذاكرة والتخزين، وضع تنبيهات للأعطال.</li>
+          <li>حدّث التبعيات بانتظام واختبر قبل النشر.</li>
+          <li>احذف مفاتيح SSH القديمة من حساب Railway عند فقدان جهاز أو تغييره.</li>
+        </ul>
+        <div class="callout danger"><strong>حدود نسخة Pharmassist الحالية</strong><code dir="ltr">MAIL_MAILER=log</code> لا يرسل بريداً حقيقياً، وملفات طلبات التوريد على قرص التطبيق قد تضيع بعد الاستبدال. قبل استخدام فعلي يلزم بريد حقيقي وتخزين دائم ونسخ احتياطية ومراقبة.</div>
+      </section>
+
+      <section id="generalize">
+        <h2><span class="section-no">12</span>كيف تطبق المنهج على أي مشروع؟</h2>
+        <h3>أسئلة اكتشاف المشروع</h3>
+        <ol>
+          <li>ما اللغة والإصدار؟ أين ملف التعريف مثل <code dir="ltr">composer.json</code> أو <code dir="ltr">package.json</code>؟</li>
+          <li>ما أمر تثبيت التبعيات؟ وما أمر البناء؟</li>
+          <li>ما العملية طويلة العمر التي تشغل الخادم؟ وهل تستمع إلى <code dir="ltr">PORT</code>؟</li>
+          <li>ما الخدمات الخارجية: قاعدة بيانات، Redis، بريد، تخزين، queues؟</li>
+          <li>ما المتغيرات والأسرار؟ وأيها يحتاج أثناء build وأيها runtime؟</li>
+          <li>ما البيانات الدائمة؟ وهل لها volume أو خدمة مدارة؟</li>
+          <li>ما أمر migration؟ وهل هو آمن مع أكثر من نسخة تعمل؟</li>
+          <li>ما health endpoint؟ وهل يثبت الجاهزية بسرعة؟</li>
+          <li>ما smoke test الذي يثبت القصة الأساسية من الخارج؟</li>
+          <li>كيف تتراجع عند الفشل؟ وكيف تستعيد البيانات؟</li>
+        </ol>
+        <h3>خريطة عامة حسب نوع المشروع</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>النوع</th><th>Build</th><th>Start</th><th>اعتبارات إضافية</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr">Laravel</bdi></td><td>Composer + Vite</td><td>PHP server / FrankenPHP</td><td>APP_KEY، storage، migrations، queues.</td></tr>
+            <tr><td><bdi dir="ltr">Node / Express</bdi></td><td><code dir="ltr">npm ci</code> وربما build</td><td><code dir="ltr">npm start</code></td><td>استخدام <code dir="ltr">process.env.PORT</code>.</td></tr>
+            <tr><td><bdi dir="ltr">Next.js</bdi></td><td><code dir="ltr">next build</code></td><td><code dir="ltr">next start</code></td><td>تمييز متغيرات build عن server secrets.</td></tr>
+            <tr><td><bdi dir="ltr">Django</bdi></td><td>pip/uv + collectstatic</td><td>Gunicorn/Uvicorn</td><td>SECRET_KEY، ALLOWED_HOSTS، migrations.</td></tr>
+            <tr><td><bdi dir="ltr">Static SPA</bdi></td><td>Vite/React build</td><td>خادم ملفات ثابتة</td><td>لا أسرار داخل متغيرات VITE العامة.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="checklists">
+        <h2><span class="section-no">13</span>قوائم فحص قابلة لإعادة الاستخدام</h2>
+        <div class="grid">
+          <div class="card"><h3>قبل النشر</h3><ul class="checklist"><li>اختبارات وبناء ناجحان.</li><li>Commit وفرع صحيحان.</li><li>لا أسرار في Git.</li><li>المتغيرات موثقة.</li><li>migration مراجعة.</li><li>خطة rollback وbackup.</li></ul></div>
+          <div class="card"><h3>أثناء النشر</h3><ul class="checklist"><li>راقب Build Logs.</li><li>حدد أول خطأ حقيقي.</li><li>راقب Pre-deploy.</li><li>تأكد من بدء العملية.</li><li>انتظر healthcheck.</li><li>لا تعدّل عدة أشياء عشوائياً.</li></ul></div>
+          <div class="card"><h3>بعد النشر</h3><ul class="checklist"><li><code dir="ltr">/up</code> يعيد 200.</li><li>قراءة DB تعمل.</li><li>الدخول يعمل.</li><li>الحماية ترفض الزائر.</li><li>قصة رئيسية كاملة تعمل.</li><li>راقب السجلات والموارد.</li></ul></div>
+          <div class="card"><h3>عند الفشل</h3><ul class="checklist"><li>حدد المرحلة.</li><li>احفظ رسالة الخطأ كاملة.</li><li>اربطها بالـ commit.</li><li>غيّر سبباً واحداً في كل محاولة.</li><li>Rollback إن تأثر المستخدمون.</li><li>أضف اختباراً يمنع التكرار.</li></ul></div>
+        </div>
+      </section>
+
+      <section id="commands">
+        <h2><span class="section-no">14</span>مرجع الأوامر</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الأمر</th><th>المعنى</th><th>مكان التنفيذ</th></tr></thead>
+          <tbody>
+            <tr><td><code dir="ltr">git status</code></td><td>التغييرات والفرع الحالي</td><td>محلي</td></tr>
+            <tr><td><code dir="ltr">php artisan test</code></td><td>اختبارات Laravel</td><td>محلي أو CI</td></tr>
+            <tr><td><code dir="ltr">php artisan key:generate --show</code></td><td>إظهار مفتاح جديد دون تعديل الملف</td><td>محلي، ثم الصق سراً</td></tr>
+            <tr><td><code dir="ltr">railway login</code></td><td>مصادقة CLI</td><td>محلي</td></tr>
+            <tr><td><code dir="ltr">railway link</code></td><td>ربط المجلد بمشروع/بيئة/خدمة</td><td>محلي</td></tr>
+            <tr><td><code dir="ltr">railway status</code></td><td>عرض الهدف الحالي</td><td>محلي</td></tr>
+            <tr><td><code dir="ltr">railway logs</code></td><td>عرض سجلات الخدمة</td><td>محلي</td></tr>
+            <tr><td><code dir="ltr">railway ssh</code></td><td>دخول حاوية الإنتاج</td><td>محلي ثم تصبح بعيداً</td></tr>
+            <tr><td><code dir="ltr">php artisan migrate:status</code></td><td>عرض حالة migrations</td><td>داخل الحاوية</td></tr>
+            <tr><td><code dir="ltr">php artisan migrate --force</code></td><td>تطبيق migrations في production</td><td>Pre-deploy عادة</td></tr>
+            <tr><td><code dir="ltr">php artisan about</code></td><td>ملخص البيئة والتطبيق</td><td>داخل الحاوية</td></tr>
+            <tr><td><code dir="ltr">php -m</code></td><td>قائمة امتدادات PHP المثبتة</td><td>داخل الحاوية</td></tr>
+            <tr><td><code dir="ltr">exit</code></td><td>إغلاق جلسة SSH</td><td>داخل الحاوية</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="glossary">
+        <h2><span class="section-no">15</span>قاموس النشر</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المصطلح</th><th>المعنى</th></tr></thead>
+          <tbody>
+            <tr><td><bdi dir="ltr">Artifact / Image</bdi></td><td>ناتج بناء ثابت يحتوي التطبيق وتبعيات التشغيل.</td></tr>
+            <tr><td><bdi dir="ltr">Container</bdi></td><td>عملية معزولة تشغل الصورة بمتغيرات وموارد محددة.</td></tr>
+            <tr><td><bdi dir="ltr">Runtime</bdi></td><td>الفترة التي يكون فيها التطبيق مشغلاً ويستقبل طلبات.</td></tr>
+            <tr><td><bdi dir="ltr">Healthcheck</bdi></td><td>طلب آلي يثبت أن النسخة الجديدة جاهزة قبل تحويل الحركة.</td></tr>
+            <tr><td><bdi dir="ltr">Migration</bdi></td><td>تغيير موثق ومتسلسل لبنية قاعدة البيانات.</td></tr>
+            <tr><td><bdi dir="ltr">Secret</bdi></td><td>قيمة حساسة مثل مفتاح أو كلمة مرور لا تدخل المستودع.</td></tr>
+            <tr><td><bdi dir="ltr">DNS</bdi></td><td>يربط اسم النطاق بوجهة الشبكة.</td></tr>
+            <tr><td><bdi dir="ltr">TLS / HTTPS</bdi></td><td>تشفير الاتصال والتحقق من هوية النطاق.</td></tr>
+            <tr><td><bdi dir="ltr">CI/CD</bdi></td><td>أتمتة الاختبار والبناء والنشر عند تغير الكود.</td></tr>
+            <tr><td><bdi dir="ltr">Smoke test</bdi></td><td>اختبار قصير لأهم قصة بعد النشر.</td></tr>
+            <tr><td><bdi dir="ltr">Observability</bdi></td><td>السجلات والمقاييس والتتبعات التي تشرح حالة النظام.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="sources">
+        <h2><span class="section-no">16</span>المراجع الرسمية</h2>
+        <ul class="source-list">
+          <li><a href="https://docs.railway.com/guides/laravel">Railway — Deploy a Laravel App</a></li>
+          <li><a href="https://railpack.com/languages/php/">Railpack — PHP and Laravel</a></li>
+          <li><a href="https://docs.railway.com/deployments/reference">Railway — Deployment lifecycle</a></li>
+          <li><a href="https://docs.railway.com/deployments/healthchecks">Railway — Healthchecks</a></li>
+          <li><a href="https://docs.railway.com/variables">Railway — Variables and references</a></li>
+          <li><a href="https://docs.railway.com/databases/mysql">Railway — MySQL</a></li>
+          <li><a href="https://docs.railway.com/networking/private-networking">Railway — Private Networking</a></li>
+          <li><a href="https://docs.railway.com/observability/logs">Railway — Logs</a></li>
+          <li><a href="https://docs.railway.com/cli/ssh">Railway — SSH</a></li>
+          <li><a href="https://docs.railway.com/deployments/deployment-actions">Railway — Rollback, redeploy and restart</a></li>
+          <li><a href="https://docs.railway.com/volumes/backups">Railway — Backups</a></li>
+          <li><a href="https://laravel.com/framework/docs/11.x/deployment">Laravel 11 — Deployment</a></li>
+          <li><a href="https://laravel.com/framework/docs/11.x/migrations">Laravel 11 — Migrations</a></li>
+        </ul>
+        <p><a href="#top">العودة إلى بداية الدليل</a></p>
+      </section>
+
+      <footer class="footer">دليل نشر <bdi dir="ltr">Pharmassist</bdi> — الهدف منه فهم العملية وبناء طريقة تشخيص قابلة للنقل إلى أي مشروع.</footer>
+    </main>
+
+    <nav class="toc" aria-label="فهرس المستند">
+      <h2>الفهرس</h2>
+      <a href="#how-to-use">طريقة استخدام الدليل</a>
+      <a href="#mental-model">1. النموذج الذهني</a>
+      <a href="#tools">2. الأدوات</a>
+      <a href="#railway-concepts">3. مفاهيم Railway</a>
+      <a href="#prepare">4. التحضير</a>
+      <a href="#pharmassist-steps">5. نشر Pharmassist</a>
+      <a href="#data-setup">6. تجهيز البيانات</a>
+      <a href="#verification">7. التحقق</a>
+      <a href="#encountered-errors">8. الأخطاء التي ظهرت</a>
+      <a href="#debugging">9. منهج التشخيص</a>
+      <a href="#safe-releases">10. الإصدارات الآمنة</a>
+      <a href="#security">11. الأمان والبيانات</a>
+      <a href="#generalize">12. التعميم</a>
+      <a href="#checklists">13. قوائم الفحص</a>
+      <a href="#commands">14. الأوامر</a>
+      <a href="#glossary">15. القاموس</a>
+      <a href="#sources">16. المراجع</a>
+    </nav>
+  </div>
+</body>
+</html>
